@@ -5,9 +5,7 @@ import 'config/app_theme.dart';
 import 'models/user_models.dart';
 import 'auth/auth_flow.dart';
 import 'common/widgets/sidebar_menu.dart';
-import 'common/widgets/content_scroll.dart';
-import 'common/widgets/page_header.dart';
-import 'common/widgets/app_card.dart';
+import 'common/feature_flags.dart';
 import 'student/screens/student_screens.dart';
 import 'college/screens/college_screens.dart';
 import 'company/screens/company_screens.dart';
@@ -54,6 +52,7 @@ class _AppShellState extends State<AppShell> {
   Future<void> _restoreSession() async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      await loadFeatureFlags();
       final roleName = prefs.getString(_roleKey);
       final email = prefs.getString(_emailKey);
       final name = prefs.getString(_nameKey);
@@ -211,6 +210,11 @@ class _RoleScaffoldState extends State<RoleScaffold> {
             Icons.person_rounded,
             () => _buildStudentProfile(),
           ),
+          NavItem(
+            'Settings',
+            Icons.settings_rounded,
+            () => _buildStudentSettings(),
+          ),
         ];
       case UserRole.college:
         return [
@@ -245,6 +249,11 @@ class _RoleScaffoldState extends State<RoleScaffold> {
             () => _buildCollegeMessages(),
           ),
           NavItem(
+            'Profile',
+            Icons.person_rounded,
+            () => _buildCollegeProfile(),
+          ),
+          NavItem(
             'Settings',
             Icons.settings_rounded,
             () => _buildCollegeSettings(),
@@ -277,6 +286,11 @@ class _RoleScaffoldState extends State<RoleScaffold> {
             'Messages',
             Icons.chat_bubble_rounded,
             () => _buildCompanyMessages(),
+          ),
+          NavItem(
+            'Profile',
+            Icons.person_rounded,
+            () => _buildCompanyProfile(),
           ),
           NavItem(
             'Settings',
@@ -381,6 +395,7 @@ class _RoleScaffoldState extends State<RoleScaffold> {
     userName: _safeSession.name,
     userEmail: _safeSession.email,
   );
+  Widget _buildStudentSettings() => const StudentSettingsScreen();
 
   // College screens
   Widget _buildCollegeDashboard() => const CollegeDashboardScreen();
@@ -389,6 +404,10 @@ class _RoleScaffoldState extends State<RoleScaffold> {
   Widget _buildCollegeCompanies() => const CollegeCompaniesScreen();
   Widget _buildCollegeInvitations() => const CollegeInvitationsScreen();
   Widget _buildCollegeMessages() => const CollegeMessagesScreen();
+  Widget _buildCollegeProfile() => CollegeProfileScreen(
+    collegeName: _safeSession.name,
+    collegeEmail: _safeSession.email,
+  );
   Widget _buildCollegeSettings() => const CollegeSettingsScreen();
 
   // Company screens
@@ -398,5 +417,9 @@ class _RoleScaffoldState extends State<RoleScaffold> {
   Widget _buildCompanyCandidates() => const CompanyCandidatesScreen();
   Widget _buildCompanyInvitations() => const CompanyInvitationsScreen();
   Widget _buildCompanyMessages() => const CompanyMessagesScreen();
+  Widget _buildCompanyProfile() => CompanyProfileScreen(
+    companyName: _safeSession.name,
+    companyEmail: _safeSession.email,
+  );
   Widget _buildCompanySettings() => const CompanySettingsScreen();
 }

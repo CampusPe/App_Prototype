@@ -8,8 +8,10 @@ import '../../common/widgets/app_card.dart';
 import '../../common/widgets/status_pill.dart';
 import '../../common/widgets/stat_card.dart';
 import '../../common/widgets/action_button.dart';
-import '../../common/widgets/tag_chip.dart';
 import '../../common/widgets/setting_toggle.dart';
+import '../../common/widgets/info_row.dart';
+import '../../common/feature_flags.dart';
+import '../../common/profile_store.dart';
 import '../widgets/college_cards.dart';
 
 // Demo data for College screens
@@ -273,15 +275,28 @@ class CollegeCompaniesScreen extends StatelessWidget {
             subtitle: 'Connect and chat with hiring partners.',
           ),
           const SizedBox(height: 16),
-          Column(
-            children: collegeCompanies
-                .map(
-                  (company) => Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: CompanyCard(item: company),
+          ValueListenableBuilder<bool>(
+            valueListenable: collegeGetCompaniesEnabled,
+            builder: (context, enabled, _) {
+              if (!enabled) {
+                return const AppCard(
+                  child: Text(
+                    'Get Companies is off. Turn it on in Settings to view company partners.',
                   ),
-                )
-                .toList(),
+                );
+              }
+
+              return Column(
+                children: collegeCompanies
+                    .map(
+                      (company) => Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: CompanyCard(item: company),
+                      ),
+                    )
+                    .toList(),
+              );
+            },
           ),
         ],
       ),
@@ -349,6 +364,235 @@ class CollegeMessagesScreen extends StatelessWidget {
   }
 }
 
+class CollegeProfileScreen extends StatefulWidget {
+  final String collegeName;
+  final String collegeEmail;
+
+  const CollegeProfileScreen({
+    super.key,
+    this.collegeName = 'National Institute of Technology',
+    this.collegeEmail = 'placements@nit.edu',
+  });
+
+  @override
+  State<CollegeProfileScreen> createState() => _CollegeProfileScreenState();
+}
+
+class _CollegeProfileScreenState extends State<CollegeProfileScreen> {
+  bool _editing = false;
+  bool _loading = true;
+
+  late final TextEditingController _nameController;
+  late final TextEditingController _emailController;
+  late final TextEditingController _campusController;
+  late final TextEditingController _coursesController;
+  late final TextEditingController _placementCellController;
+  late final TextEditingController _connectionsController;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController();
+    _emailController = TextEditingController();
+    _campusController = TextEditingController();
+    _coursesController = TextEditingController();
+    _placementCellController = TextEditingController();
+    _connectionsController = TextEditingController();
+    _loadProfile();
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    _campusController.dispose();
+    _coursesController.dispose();
+    _placementCellController.dispose();
+    _connectionsController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadProfile() async {
+    final data = await loadProfileData(
+      role: 'college',
+      identity: widget.collegeEmail,
+      defaults: {
+        'name': widget.collegeName,
+        'email': widget.collegeEmail,
+        'campus': 'Main Campus',
+        'courses': '5 Active',
+        'placement_cell': 'Enabled',
+        'connections': '7 Active',
+      },
+    );
+
+    _nameController.text = data['name'] ?? widget.collegeName;
+    _emailController.text = data['email'] ?? widget.collegeEmail;
+    _campusController.text = data['campus'] ?? 'Main Campus';
+    _coursesController.text = data['courses'] ?? '5 Active';
+    _placementCellController.text = data['placement_cell'] ?? 'Enabled';
+    _connectionsController.text = data['connections'] ?? '7 Active';
+
+    if (mounted) {
+      setState(() {
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _saveProfile() async {
+    await saveProfileData(
+      role: 'college',
+      identity: widget.collegeEmail,
+      values: {
+        'name': _nameController.text,
+        'email': _emailController.text,
+        'campus': _campusController.text,
+        'courses': _coursesController.text,
+        'placement_cell': _placementCellController.text,
+        'connections': _connectionsController.text,
+      },
+    );
+
+    if (!mounted) {
+      return;
+    }
+
+    setState(() {
+      _editing = false;
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('College profile updated')),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading) {
+      return const ContentScroll(
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    return ContentScroll(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          PageHeader(
+            title: 'Profile',
+            subtitle: 'Keep your college details ready for students and companies.',
+            trailing: ActionButton(
+              label: _editing ? 'Cancel' : 'Edit',
+              icon: _editing ? Icons.close_rounded : Icons.edit_rounded,
+              onPressed: () {
+                setState(() {
+                  _editing = !_editing;
+                });
+              },
+            ),
+          ),
+          const SizedBox(height: 16),
+          AppCard(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 28,
+                      backgroundColor: AppColors.info.withOpacity(0.14),
+                      child: const Icon(
+                        Icons.school_rounded,
+                        color: AppColors.info,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _nameController.text,
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          _emailController.text,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: AppColors.slate),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                const Divider(),
+                const SizedBox(height: 16),
+                if (_editing) ...[
+                  TextField(
+                    controller: _nameController,
+                    decoration: const InputDecoration(labelText: 'College Name'),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _emailController,
+                    decoration: const InputDecoration(labelText: 'Contact Email'),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _campusController,
+                    decoration: const InputDecoration(labelText: 'Campus'),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _coursesController,
+                    decoration: const InputDecoration(labelText: 'Courses Listed'),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _placementCellController,
+                    decoration: const InputDecoration(labelText: 'Placement Cell'),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _connectionsController,
+                    decoration: const InputDecoration(
+                      labelText: 'Company Connections',
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  ActionButton(
+                    label: 'Save Profile',
+                    icon: Icons.save_rounded,
+                    filled: true,
+                    onPressed: _saveProfile,
+                  ),
+                ] else ...[
+                  InfoRow(label: 'Campus', value: _campusController.text),
+                  const SizedBox(height: 12),
+                  InfoRow(label: 'Courses Listed', value: _coursesController.text),
+                  const SizedBox(height: 12),
+                  InfoRow(
+                    label: 'Placement Cell',
+                    value: _placementCellController.text,
+                  ),
+                  const SizedBox(height: 12),
+                  InfoRow(
+                    label: 'Company Connections',
+                    value: _connectionsController.text,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class CollegeSettingsScreen extends StatefulWidget {
   const CollegeSettingsScreen({super.key});
 
@@ -397,6 +641,19 @@ class _CollegeSettingsScreenState extends State<CollegeSettingsScreen> {
                       _collegeHiringOpen = value;
                     });
                   },
+                ),
+                const Divider(height: 32),
+                ValueListenableBuilder<bool>(
+                  valueListenable: collegeGetCompaniesEnabled,
+                  builder: (context, value, _) => SettingToggle(
+                    title: 'Get Companies',
+                    description:
+                        'Controls whether your college can access connected companies.',
+                    value: value,
+                    onChanged: (next) {
+                      setCollegeGetCompaniesEnabled(next);
+                    },
+                  ),
                 ),
               ],
             ),

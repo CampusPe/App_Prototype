@@ -10,6 +10,8 @@ import '../../common/widgets/tag_chip.dart';
 import '../../common/widgets/app_card.dart';
 import '../../common/widgets/action_button.dart';
 import '../../common/widgets/info_row.dart';
+import '../../common/widgets/setting_toggle.dart';
+import '../../common/feature_flags.dart';
 import '../widgets/student_cards.dart';
 
 // Demo data for student screens
@@ -237,11 +239,52 @@ class StudentHomeScreen extends StatelessWidget {
   }
 }
 
-class StudentExploreScreen extends StatelessWidget {
+class StudentExploreScreen extends StatefulWidget {
   const StudentExploreScreen({super.key});
 
   @override
+  State<StudentExploreScreen> createState() => _StudentExploreScreenState();
+}
+
+class _StudentExploreScreenState extends State<StudentExploreScreen> {
+  List<ExploreCardData> _filteredColleges() {
+    final selectedRequirement = studentRequirementPreset.value;
+
+    if (selectedRequirement == 'High Placement') {
+      return exploreColleges
+          .where((item) => _parsePercent(item.placement) >= 95)
+          .toList();
+    }
+    if (selectedRequirement == 'Low Fees') {
+      return exploreColleges.where((item) => _parseFee(item.fees) <= 2.0).toList();
+    }
+    if (selectedRequirement == 'High Intake') {
+      return exploreColleges.where((item) => _parseInt(item.intake) >= 280).toList();
+    }
+    return exploreColleges;
+  }
+
+  List<FeedItem> _jobFeed() {
+    return studentFeed.where((item) => item.tag == 'Job').toList();
+  }
+
+  double _parsePercent(String value) {
+    return double.tryParse(value.replaceAll('%', '')) ?? 0;
+  }
+
+  double _parseFee(String value) {
+    return double.tryParse(value.replaceAll('L', '')) ?? 0;
+  }
+
+  int _parseInt(String value) {
+    return int.tryParse(value) ?? 0;
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final colleges = _filteredColleges();
+    final jobs = _jobFeed();
+
     return ContentScroll(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -262,6 +305,86 @@ class StudentExploreScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
+          AppCard(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                ValueListenableBuilder<bool>(
+                  valueListenable: studentCollegeSearchEnabled,
+                  builder: (context, value, _) => SettingToggle(
+                    title: 'College Search',
+                    description: 'Enable search and recommendations for colleges.',
+                    value: value,
+                    onChanged: (next) {
+                      setStudentCollegeSearchEnabled(next);
+                    },
+                  ),
+                ),
+                const Divider(height: 26),
+                ValueListenableBuilder<bool>(
+                  valueListenable: studentJobSearchEnabled,
+                  builder: (context, value, _) => SettingToggle(
+                    title: 'Job Search',
+                    description: 'Enable job discovery and instant role cards.',
+                    value: value,
+                    onChanged: (next) {
+                      setStudentJobSearchEnabled(next);
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'College search as per your requirement',
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 10),
+          ValueListenableBuilder<String>(
+            valueListenable: studentRequirementPreset,
+            builder: (context, selectedRequirement, _) => Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                ChoiceChip(
+                  label: const Text('All'),
+                  selected: selectedRequirement == 'All',
+                  onSelected: (_) {
+                    setStudentRequirementPreset('All');
+                    setState(() {});
+                  },
+                ),
+                ChoiceChip(
+                  label: const Text('High Placement'),
+                  selected: selectedRequirement == 'High Placement',
+                  onSelected: (_) {
+                    setStudentRequirementPreset('High Placement');
+                    setState(() {});
+                  },
+                ),
+                ChoiceChip(
+                  label: const Text('Low Fees'),
+                  selected: selectedRequirement == 'Low Fees',
+                  onSelected: (_) {
+                    setStudentRequirementPreset('Low Fees');
+                    setState(() {});
+                  },
+                ),
+                ChoiceChip(
+                  label: const Text('High Intake'),
+                  selected: selectedRequirement == 'High Intake',
+                  onSelected: (_) {
+                    setStudentRequirementPreset('High Intake');
+                    setState(() {});
+                  },
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
           Wrap(
             spacing: 12,
             runSpacing: 12,
@@ -278,24 +401,139 @@ class StudentExploreScreen extends StatelessWidget {
             subtitle: 'View, apply, or start a conversation.',
           ),
           const SizedBox(height: 12),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final cardWidth = constraints.maxWidth >= 900
-                  ? 360.0
-                  : constraints.maxWidth;
-              return Wrap(
-                spacing: 16,
-                runSpacing: 16,
-                children: exploreColleges
+          ValueListenableBuilder<bool>(
+            valueListenable: studentCollegeSearchEnabled,
+            builder: (context, enabled, _) {
+              if (!enabled) {
+                return const AppCard(
+                  child: Text('College search is currently turned off in settings.'),
+                );
+              }
+
+              return LayoutBuilder(
+                builder: (context, constraints) {
+                  final cardWidth = constraints.maxWidth >= 900
+                      ? 360.0
+                      : constraints.maxWidth;
+                  return Wrap(
+                    spacing: 16,
+                    runSpacing: 16,
+                    children: colleges
+                        .map(
+                          (college) => SizedBox(
+                            width: cardWidth,
+                            child: CollegeCard(data: college),
+                          ),
+                        )
+                        .toList(),
+                  );
+                },
+              );
+            },
+          ),
+          const SizedBox(height: 24),
+          SectionHeader(
+            title: 'Job cards',
+            subtitle: 'Instant role list based on your profile.',
+          ),
+          const SizedBox(height: 12),
+          ValueListenableBuilder<bool>(
+            valueListenable: studentJobSearchEnabled,
+            builder: (context, enabled, _) {
+              if (!enabled) {
+                return const AppCard(
+                  child: Text('Job search is currently turned off in settings.'),
+                );
+              }
+              return Column(
+                children: jobs
                     .map(
-                      (college) => SizedBox(
-                        width: cardWidth,
-                        child: CollegeCard(data: college),
+                      (item) => Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: FeedCard(item: item),
                       ),
                     )
                     .toList(),
               );
             },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class StudentSettingsScreen extends StatelessWidget {
+  const StudentSettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ContentScroll(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const PageHeader(
+            title: 'Settings',
+            subtitle: 'Control search visibility for your student account.',
+          ),
+          const SizedBox(height: 16),
+          AppCard(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              children: [
+                ValueListenableBuilder<bool>(
+                  valueListenable: studentCollegeSearchEnabled,
+                  builder: (context, value, _) => SettingToggle(
+                    title: 'Search Colleges',
+                    description:
+                        'Turn on/off college search according to requirements.',
+                    value: value,
+                    onChanged: (next) {
+                      setStudentCollegeSearchEnabled(next);
+                    },
+                  ),
+                ),
+                const Divider(height: 32),
+                ValueListenableBuilder<bool>(
+                  valueListenable: studentJobSearchEnabled,
+                  builder: (context, value, _) => SettingToggle(
+                    title: 'Look for Jobs',
+                    description: 'Turn on/off job discovery and hiring updates.',
+                    value: value,
+                    onChanged: (next) {
+                      setStudentJobSearchEnabled(next);
+                    },
+                  ),
+                ),
+                const Divider(height: 32),
+                ValueListenableBuilder<String>(
+                  valueListenable: studentRequirementPreset,
+                  builder: (context, value, _) => DropdownButtonFormField<String>(
+                    value: value,
+                    decoration: const InputDecoration(
+                      labelText: 'Default College Requirement',
+                    ),
+                    items: const [
+                      DropdownMenuItem(value: 'All', child: Text('All')),
+                      DropdownMenuItem(
+                        value: 'High Placement',
+                        child: Text('High Placement'),
+                      ),
+                      DropdownMenuItem(value: 'Low Fees', child: Text('Low Fees')),
+                      DropdownMenuItem(
+                        value: 'High Intake',
+                        child: Text('High Intake'),
+                      ),
+                    ],
+                    onChanged: (next) {
+                      if (next != null) {
+                        setStudentRequirementPreset(next);
+                      }
+                    },
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
