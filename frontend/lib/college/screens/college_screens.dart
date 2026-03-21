@@ -5,13 +5,17 @@ import '../../common/widgets/content_scroll.dart';
 import '../../common/widgets/page_header.dart';
 import '../../common/widgets/section_header.dart';
 import '../../common/widgets/app_card.dart';
-import '../../common/widgets/status_pill.dart';
 import '../../common/widgets/stat_card.dart';
 import '../../common/widgets/action_button.dart';
 import '../../common/widgets/setting_toggle.dart';
 import '../../common/widgets/info_row.dart';
+import '../../common/widgets/status_ribbon.dart';
+import '../../common/widgets/grid_card.dart';
+import '../../common/widgets/item_card.dart';
+import '../../common/widgets/detail_modal.dart';
 import '../../common/feature_flags.dart';
 import '../../common/profile_store.dart';
+import '../../common/role_toggles.dart';
 import '../widgets/college_cards.dart';
 
 // Demo data for College screens
@@ -86,7 +90,6 @@ class CollegeDashboardScreen extends StatefulWidget {
 }
 
 class _CollegeDashboardScreenState extends State<CollegeDashboardScreen> {
-  bool _collegeAdmissionsOpen = true;
   bool _collegeHiringOpen = true;
 
   @override
@@ -98,11 +101,17 @@ class _CollegeDashboardScreenState extends State<CollegeDashboardScreen> {
           PageHeader(
             title: 'College Dashboard',
             subtitle: 'Summary view of admissions and campus hiring.',
-            trailing: StatusPill.fromStatus(
-              _collegeHiringOpen ? 'Hiring Open' : 'Hiring Closed',
+            trailing: StatusRibbon(
+              label: 'Hiring Status',
+              status: _collegeHiringOpen
+                  ? 'Open for Campus Placements'
+                  : 'Campus Hiring Closed',
+              backgroundColor: _collegeHiringOpen
+                  ? AppColors.teal
+                  : AppColors.slate,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
           Wrap(
             spacing: 16,
             runSpacing: 16,
@@ -130,50 +139,164 @@ class _CollegeDashboardScreenState extends State<CollegeDashboardScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 32),
           SectionHeader(
-            title: 'Status overview',
-            subtitle: 'Visibility signals seen by companies.',
+            title: 'Quick actions',
+            subtitle: 'Manage your hiring pipeline.',
           ),
-          const SizedBox(height: 12),
-          AppCard(
-            padding: const EdgeInsets.all(20),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+          const SizedBox(height: 16),
+          GridView.count(
+            crossAxisCount: 3,
+            mainAxisSpacing: 16,
+            crossAxisSpacing: 16,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            children: [
+              GridCard(
+                title: 'Courses',
+                subtitle: '5 active programs',
+                icon: Icons.school_rounded,
+                iconColor: AppColors.teal,
+                badge: 2,
+                badgeLabel: 'hiring',
+                onTap: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Navigate to Courses')),
+                  );
+                },
+              ),
+              GridCard(
+                title: 'Students',
+                subtitle: '182 applications',
+                icon: Icons.people_alt_rounded,
+                iconColor: AppColors.info,
+                badge: 36,
+                badgeLabel: 'new',
+                onTap: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Navigate to Students')),
+                  );
+                },
+              ),
+              GridCard(
+                title: 'Companies',
+                subtitle: '6 connected',
+                icon: Icons.apartment_rounded,
+                iconColor: AppColors.coral,
+                badge: 3,
+                badgeLabel: 'pending',
+                onTap: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Navigate to Companies')),
+                  );
+                },
+              ),
+              GridCard(
+                title: 'Invitations',
+                subtitle: '7 total requests',
+                icon: Icons.mail_rounded,
+                iconColor: AppColors.amber,
+                badge: 3,
+                badgeLabel: 'awaiting',
+                onTap: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Navigate to Invitations')),
+                  );
+                },
+              ),
+              GridCard(
+                title: 'Messages',
+                subtitle: '2 chat threads',
+                icon: Icons.chat_bubble_rounded,
+                iconColor: AppColors.teal,
+                badge: 1,
+                badgeLabel: 'unread',
+                onTap: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Navigate to Messages')),
+                  );
+                },
+              ),
+              GridCard(
+                title: 'Settings',
+                subtitle: 'Configure your profile',
+                icon: Icons.settings_rounded,
+                iconColor: AppColors.slate,
+                onTap: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Navigate to Settings')),
+                  );
+                },
+              ),
+            ],
+          ),
+          const SizedBox(height: 32),
+          ValueListenableBuilder<bool>(
+            valueListenable: collegeCampusHiringEnabled,
+            builder: (context, campusHiringOn, _) {
+              if (!campusHiringOn) {
+                return const SizedBox.shrink();
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SectionHeader(
+                    title: 'Campus Hiring',
+                    subtitle: 'Active company partnerships.',
+                  ),
+                  const SizedBox(height: 16),
+                  GridView.count(
+                    crossAxisCount: 3,
+                    mainAxisSpacing: 16,
+                    crossAxisSpacing: 16,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
                     children: [
-                      Text(
-                        'Admissions',
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w600),
+                      GridCard(
+                        title: 'Google',
+                        subtitle: 'Software Engineer',
+                        icon: Icons.apartment_rounded,
+                        iconColor: AppColors.teal,
+                        badge: 8,
+                        badgeLabel: 'applications',
+                        onTap: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('View Google campus hiring')),
+                          );
+                        },
                       ),
-                      const SizedBox(height: 8),
-                      StatusPill.fromStatus(
-                        _collegeAdmissionsOpen ? 'Open' : 'Closed',
+                      GridCard(
+                        title: 'Microsoft',
+                        subtitle: 'Product Manager',
+                        icon: Icons.apartment_rounded,
+                        iconColor: AppColors.info,
+                        badge: 5,
+                        badgeLabel: 'applications',
+                        onTap: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('View Microsoft campus hiring')),
+                          );
+                        },
+                      ),
+                      GridCard(
+                        title: 'Amazon',
+                        subtitle: 'Data Analyst',
+                        icon: Icons.apartment_rounded,
+                        iconColor: AppColors.coral,
+                        badge: 3,
+                        badgeLabel: 'applications',
+                        onTap: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('View Amazon campus hiring')),
+                          );
+                        },
                       ),
                     ],
                   ),
-                ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Campus hiring',
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w600),
-                      ),
-                      const SizedBox(height: 8),
-                      StatusPill.fromStatus(
-                        _collegeHiringOpen ? 'Open' : 'Closed',
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+                  const SizedBox(height: 32),
+                ],
+              );
+            },
           ),
         ],
       ),
@@ -245,12 +368,44 @@ class CollegeStudentsScreen extends StatelessWidget {
             subtitle: 'Review real applications and respond quickly.',
           ),
           const SizedBox(height: 16),
-          Column(
+          GridView.count(
+            crossAxisCount: 3,
+            mainAxisSpacing: 16,
+            crossAxisSpacing: 16,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            childAspectRatio: 1.15,
             children: collegeStudents
                 .map(
-                  (student) => Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: StudentCard(student: student),
+                  (student) => ItemCard(
+                    title: student.name,
+                    subtitle: student.course,
+                    meta: 'Application status',
+                    status: student.status,
+                    statusColor: student.status == 'Interview'
+                        ? AppColors.teal
+                        : AppColors.amber,
+                    onViewTap: () {
+                      showDialog(
+                        context: context,
+                        builder: (_) => DetailModal(
+                          title: student.name,
+                          subtitle: student.course,
+                          description: 'Student profile and application status.',
+                          details: {
+                            'Course': student.course,
+                            'Status': student.status,
+                          },
+                          tags: [student.status],
+                          actionLabel: 'Send Message',
+                        ),
+                      );
+                    },
+                    onApplyTap: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Message ${student.name}')),
+                      );
+                    },
                   ),
                 )
                 .toList(),
@@ -275,23 +430,73 @@ class CollegeCompaniesScreen extends StatelessWidget {
             subtitle: 'Connect and chat with hiring partners.',
           ),
           const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text('Campus Hiring'),
+              ValueListenableBuilder<bool>(
+                valueListenable: collegeCampusHiringEnabled,
+                builder: (context, value, _) => Switch(
+                  value: value,
+                  onChanged: (newValue) {
+                    setCollegeCampusHiringEnabled(newValue);
+                  },
+                  activeColor: AppColors.teal,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
           ValueListenableBuilder<bool>(
-            valueListenable: collegeGetCompaniesEnabled,
-            builder: (context, enabled, _) {
-              if (!enabled) {
+            valueListenable: collegeCampusHiringEnabled,
+            builder: (context, campusHiringOn, _) {
+              if (!campusHiringOn) {
                 return const AppCard(
                   child: Text(
-                    'Get Companies is off. Turn it on in Settings to view company partners.',
+                    'Campus hiring is off. Turn it on to see company partners.',
                   ),
                 );
               }
 
-              return Column(
+              return GridView.count(
+                crossAxisCount: 3,
+                mainAxisSpacing: 16,
+                crossAxisSpacing: 16,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                childAspectRatio: 1.25,
                 children: collegeCompanies
                     .map(
-                      (company) => Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: CompanyCard(item: company),
+                      (company) => ItemCard(
+                        title: company.name,
+                        subtitle: company.status,
+                        meta: 'Hiring partner',
+                        status: company.status,
+                        statusColor: company.status == 'Hiring'
+                            ? AppColors.teal
+                            : AppColors.amber,
+                        tags: ['Company'],
+                        onViewTap: () {
+                          showDialog(
+                            context: context,
+                            builder: (_) => DetailModal(
+                              title: company.name,
+                              subtitle: company.status,
+                              description: 'Company profile and hiring details.',
+                              details: {
+                                'Status': company.status,
+                                'Type': 'Hiring Partner',
+                              },
+                              tags: ['Company', company.status],
+                              actionLabel: 'Send Message',
+                            ),
+                          );
+                        },
+                        onApplyTap: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Message ${company.name}')),
+                          );
+                        },
                       ),
                     )
                     .toList(),
@@ -413,58 +618,75 @@ class _CollegeProfileScreenState extends State<CollegeProfileScreen> {
   }
 
   Future<void> _loadProfile() async {
-    final data = await loadProfileData(
-      role: 'college',
-      identity: widget.collegeEmail,
-      defaults: {
-        'name': widget.collegeName,
-        'email': widget.collegeEmail,
-        'campus': 'Main Campus',
-        'courses': '5 Active',
-        'placement_cell': 'Enabled',
-        'connections': '7 Active',
-      },
-    );
+    try {
+      final data = await loadProfileData(
+        role: 'college',
+        identity: widget.collegeEmail,
+        defaults: {
+          'name': widget.collegeName,
+          'email': widget.collegeEmail,
+          'campus': 'Main Campus',
+          'courses': '5 Active',
+          'placement_cell': 'Enabled',
+          'connections': '7 Active',
+        },
+      );
 
-    _nameController.text = data['name'] ?? widget.collegeName;
-    _emailController.text = data['email'] ?? widget.collegeEmail;
-    _campusController.text = data['campus'] ?? 'Main Campus';
-    _coursesController.text = data['courses'] ?? '5 Active';
-    _placementCellController.text = data['placement_cell'] ?? 'Enabled';
-    _connectionsController.text = data['connections'] ?? '7 Active';
+      if (!mounted) return;
 
-    if (mounted) {
+      _nameController.text = data['name'] ?? widget.collegeName;
+      _emailController.text = data['email'] ?? widget.collegeEmail;
+      _campusController.text = data['campus'] ?? 'Main Campus';
+      _coursesController.text = data['courses'] ?? '5 Active';
+      _placementCellController.text = data['placement_cell'] ?? 'Enabled';
+      _connectionsController.text = data['connections'] ?? '7 Active';
+
       setState(() {
         _loading = false;
       });
+    } catch (e) {
+      debugPrint('Error loading profile: $e');
+      if (mounted) {
+        setState(() {
+          _loading = false;
+        });
+      }
     }
   }
 
   Future<void> _saveProfile() async {
-    await saveProfileData(
-      role: 'college',
-      identity: widget.collegeEmail,
-      values: {
-        'name': _nameController.text,
-        'email': _emailController.text,
-        'campus': _campusController.text,
-        'courses': _coursesController.text,
-        'placement_cell': _placementCellController.text,
-        'connections': _connectionsController.text,
-      },
-    );
+    try {
+      await saveProfileData(
+        role: 'college',
+        identity: widget.collegeEmail,
+        values: {
+          'name': _nameController.text,
+          'email': _emailController.text,
+          'campus': _campusController.text,
+          'courses': _coursesController.text,
+          'placement_cell': _placementCellController.text,
+          'connections': _connectionsController.text,
+        },
+      );
 
-    if (!mounted) {
-      return;
+      if (!mounted) return;
+
+      setState(() {
+        _editing = false;
+      });
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('College profile updated')));
+    } catch (e) {
+      debugPrint('Error saving profile: $e');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Failed to save profile (web limitation)'),
+        ),
+      );
     }
-
-    setState(() {
-      _editing = false;
-    });
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('College profile updated')),
-    );
   }
 
   @override
@@ -481,7 +703,8 @@ class _CollegeProfileScreenState extends State<CollegeProfileScreen> {
         children: [
           PageHeader(
             title: 'Profile',
-            subtitle: 'Keep your college details ready for students and companies.',
+            subtitle:
+                'Keep your college details ready for students and companies.',
             trailing: ActionButton(
               label: _editing ? 'Cancel' : 'Edit',
               icon: _editing ? Icons.close_rounded : Icons.edit_rounded,
@@ -533,12 +756,16 @@ class _CollegeProfileScreenState extends State<CollegeProfileScreen> {
                 if (_editing) ...[
                   TextField(
                     controller: _nameController,
-                    decoration: const InputDecoration(labelText: 'College Name'),
+                    decoration: const InputDecoration(
+                      labelText: 'College Name',
+                    ),
                   ),
                   const SizedBox(height: 12),
                   TextField(
                     controller: _emailController,
-                    decoration: const InputDecoration(labelText: 'Contact Email'),
+                    decoration: const InputDecoration(
+                      labelText: 'Contact Email',
+                    ),
                   ),
                   const SizedBox(height: 12),
                   TextField(
@@ -548,12 +775,16 @@ class _CollegeProfileScreenState extends State<CollegeProfileScreen> {
                   const SizedBox(height: 12),
                   TextField(
                     controller: _coursesController,
-                    decoration: const InputDecoration(labelText: 'Courses Listed'),
+                    decoration: const InputDecoration(
+                      labelText: 'Courses Listed',
+                    ),
                   ),
                   const SizedBox(height: 12),
                   TextField(
                     controller: _placementCellController,
-                    decoration: const InputDecoration(labelText: 'Placement Cell'),
+                    decoration: const InputDecoration(
+                      labelText: 'Placement Cell',
+                    ),
                   ),
                   const SizedBox(height: 12),
                   TextField(
@@ -572,7 +803,10 @@ class _CollegeProfileScreenState extends State<CollegeProfileScreen> {
                 ] else ...[
                   InfoRow(label: 'Campus', value: _campusController.text),
                   const SizedBox(height: 12),
-                  InfoRow(label: 'Courses Listed', value: _coursesController.text),
+                  InfoRow(
+                    label: 'Courses Listed',
+                    value: _coursesController.text,
+                  ),
                   const SizedBox(height: 12),
                   InfoRow(
                     label: 'Placement Cell',
@@ -602,7 +836,12 @@ class CollegeSettingsScreen extends StatefulWidget {
 
 class _CollegeSettingsScreenState extends State<CollegeSettingsScreen> {
   bool _collegeAdmissionsOpen = true;
-  bool _collegeHiringOpen = true;
+
+  @override
+  void initState() {
+    super.initState();
+    RoleToggles.loadToggles();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -631,16 +870,17 @@ class _CollegeSettingsScreenState extends State<CollegeSettingsScreen> {
                   },
                 ),
                 const Divider(height: 32),
-                SettingToggle(
-                  title: 'Campus Hiring Open',
-                  description:
-                      'Controls whether companies can view your college.',
-                  value: _collegeHiringOpen,
-                  onChanged: (value) {
-                    setState(() {
-                      _collegeHiringOpen = value;
-                    });
-                  },
+                ValueListenableBuilder<bool>(
+                  valueListenable: RoleToggles.collegeHiringOpen,
+                  builder: (context, value, _) => SettingToggle(
+                    title: 'Campus Hiring Open',
+                    description:
+                        'Signal that your college is ready for companies to visit and hire students.',
+                    value: value,
+                    onChanged: (next) {
+                      RoleToggles.setCollegeHiringOpen(next);
+                    },
+                  ),
                 ),
                 const Divider(height: 32),
                 ValueListenableBuilder<bool>(

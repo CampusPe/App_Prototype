@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 String _safeIdentity(String raw) {
@@ -13,12 +14,26 @@ Future<Map<String, String>> loadProfileData({
   required String identity,
   required Map<String, String> defaults,
 }) async {
-  final prefs = await SharedPreferences.getInstance();
-  final data = <String, String>{};
+  final data = <String, String>{...defaults};
 
-  for (final entry in defaults.entries) {
-    data[entry.key] =
-        prefs.getString(_key(role, identity, entry.key)) ?? entry.value;
+  try {
+    final prefs = await SharedPreferences.getInstance().timeout(
+      const Duration(seconds: 2),
+      onTimeout: () {
+        debugPrint('SharedPreferences timeout in loadProfileData');
+        throw Exception('Timeout');
+      },
+    );
+
+    for (final entry in defaults.entries) {
+      final value = prefs.getString(_key(role, identity, entry.key));
+      if (value != null) {
+        data[entry.key] = value;
+      }
+    }
+  } catch (e) {
+    debugPrint('Failed to load profile data (using defaults): $e');
+    // Return defaults if storage fails
   }
 
   return data;
@@ -29,9 +44,23 @@ Future<void> saveProfileData({
   required String identity,
   required Map<String, String> values,
 }) async {
-  final prefs = await SharedPreferences.getInstance();
+  try {
+    final prefs = await SharedPreferences.getInstance().timeout(
+      const Duration(seconds: 2),
+      onTimeout: () {
+        debugPrint('SharedPreferences timeout in saveProfileData');
+        throw Exception('Timeout');
+      },
+    );
 
-  for (final entry in values.entries) {
-    await prefs.setString(_key(role, identity, entry.key), entry.value.trim());
+    for (final entry in values.entries) {
+      await prefs.setString(
+        _key(role, identity, entry.key),
+        entry.value.trim(),
+      );
+    }
+  } catch (e) {
+    debugPrint('Failed to save profile data (non-blocking): $e');
+    // Continue anyway - profile can still be edited, just not persisted
   }
 }

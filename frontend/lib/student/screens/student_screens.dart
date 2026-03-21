@@ -5,12 +5,15 @@ import '../../common/widgets/content_scroll.dart';
 import '../../common/widgets/page_header.dart';
 import '../../common/widgets/section_header.dart';
 import '../../common/widgets/stat_card.dart';
-import '../../common/widgets/status_pill.dart';
 import '../../common/widgets/tag_chip.dart';
 import '../../common/widgets/app_card.dart';
 import '../../common/widgets/action_button.dart';
 import '../../common/widgets/info_row.dart';
 import '../../common/widgets/setting_toggle.dart';
+import '../../common/widgets/status_ribbon.dart';
+import '../../common/widgets/grid_card.dart';
+import '../../common/widgets/item_card.dart';
+import '../../common/widgets/detail_modal.dart';
 import '../../common/feature_flags.dart';
 import '../widgets/student_cards.dart';
 
@@ -40,11 +43,7 @@ final List<FeedItem> studentFeed = const [
 ];
 
 final List<ApplicationItem> studentApplications = const [
-  ApplicationItem(
-    name: 'IIT Delhi',
-    stage: 'Applied',
-    status: 'Under Review',
-  ),
+  ApplicationItem(name: 'IIT Delhi', stage: 'Applied', status: 'Under Review'),
   ApplicationItem(name: 'Google', stage: 'Interview', status: 'Shortlisted'),
   ApplicationItem(name: 'TCS', stage: 'Applied', status: 'Rejected'),
 ];
@@ -99,6 +98,96 @@ final List<ChatThread> studentChatThreads = const [
   ),
 ];
 
+// Demo jobs data by type
+final List<JobItem> softwareEngineeringJobs = const [
+  JobItem(
+    company: 'Google',
+    title: 'Frontend Engineer',
+    location: 'Bengaluru',
+    salary: '12-15 LPA',
+    type: 'Software Engineering',
+  ),
+  JobItem(
+    company: 'Microsoft',
+    title: 'Backend Developer',
+    location: 'Hyderabad',
+    salary: '11-14 LPA',
+    type: 'Software Engineering',
+  ),
+];
+
+final List<JobItem> dataAnalyticsJobs = const [
+  JobItem(
+    company: 'Amazon',
+    title: 'Data Analyst',
+    location: 'Bengaluru',
+    salary: '10-12 LPA',
+    type: 'Data Analytics',
+  ),
+  JobItem(
+    company: 'Flipkart',
+    title: 'Business Analyst',
+    location: 'Mumbai',
+    salary: '9-11 LPA',
+    type: 'Data Analytics',
+  ),
+];
+
+final List<JobItem> designJobs = const [
+  JobItem(
+    company: 'Adobe',
+    title: 'UX Designer',
+    location: 'Remote',
+    salary: '10-13 LPA',
+    type: 'Design',
+  ),
+];
+
+final List<JobItem> productManagementJobs = const [
+  JobItem(
+    company: 'Uber',
+    title: 'Associate Product Manager',
+    location: 'Gurugram',
+    salary: '12-14 LPA',
+    type: 'Product Management',
+  ),
+];
+
+final List<JobItem> internshipJobs = const [
+  JobItem(
+    company: 'Google',
+    title: 'Summer Intern - Engineering',
+    location: 'Bengaluru',
+    salary: '25k/month',
+    type: 'Internship',
+  ),
+];
+
+// All job categories
+final Map<String, List<JobItem>> jobsByType = {
+  'Software Engineering': softwareEngineeringJobs,
+  'Data Analytics': dataAnalyticsJobs,
+  'Design': designJobs,
+  'Product Management': productManagementJobs,
+  'Internship': internshipJobs,
+};
+
+class JobItem {
+  final String company;
+  final String title;
+  final String location;
+  final String salary;
+  final String type;
+
+  const JobItem({
+    required this.company,
+    required this.title,
+    required this.location,
+    required this.salary,
+    required this.type,
+  });
+}
+
 class StudentHomeScreen extends StatelessWidget {
   const StudentHomeScreen({super.key});
 
@@ -111,9 +200,13 @@ class StudentHomeScreen extends StatelessWidget {
           PageHeader(
             title: 'Student Home',
             subtitle: 'Explore colleges and jobs, then track your progress.',
-            trailing: StatusPill.fromStatus('Email Verified'),
+            trailing: StatusRibbon(
+              label: 'Account Status',
+              status: 'Email Verified',
+              backgroundColor: AppColors.teal,
+            ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
           Wrap(
             spacing: 16,
             runSpacing: 16,
@@ -192,28 +285,94 @@ class StudentHomeScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 32),
           SectionHeader(
             title: 'Quick actions',
             subtitle: 'Jump to the next step in 1 tap.',
           ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: const [
-              ActionButton(
-                label: 'Explore colleges',
+          const SizedBox(height: 16),
+          GridView.count(
+            crossAxisCount: 3,
+            mainAxisSpacing: 16,
+            crossAxisSpacing: 16,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            children: [
+              GridCard(
+                title: 'Explore',
+                subtitle: '3 colleges available',
                 icon: Icons.search_rounded,
-                filled: true,
+                iconColor: AppColors.teal,
+                badge: 3,
+                badgeLabel: 'open',
+                onTap: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Explore colleges now')),
+                  );
+                },
               ),
-              ActionButton(
-                label: 'Track applications',
+              GridCard(
+                title: 'Applications',
+                subtitle: '3 in progress',
                 icon: Icons.folder_open_rounded,
+                iconColor: AppColors.info,
+                badge: 2,
+                badgeLabel: 'pending',
+                onTap: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('View applications')),
+                  );
+                },
               ),
-              ActionButton(
-                label: 'Open messages',
+              GridCard(
+                title: 'Messages',
+                subtitle: '2 chat threads',
                 icon: Icons.chat_bubble_outline_rounded,
+                iconColor: AppColors.coral,
+                badge: 4,
+                badgeLabel: 'unread',
+                onTap: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Open messages')),
+                  );
+                },
+              ),
+              GridCard(
+                title: 'Saved',
+                subtitle: '6 items saved',
+                icon: Icons.bookmark_rounded,
+                iconColor: AppColors.amber,
+                badge: 6,
+                badgeLabel: 'saved',
+                onTap: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('View saved items')),
+                  );
+                },
+              ),
+              GridCard(
+                title: 'Hiring',
+                subtitle: '5 companies active',
+                icon: Icons.work_rounded,
+                iconColor: AppColors.teal,
+                badge: 5,
+                badgeLabel: 'companies',
+                onTap: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('View hiring companies')),
+                  );
+                },
+              ),
+              GridCard(
+                title: 'Profile',
+                subtitle: 'Your resume & details',
+                icon: Icons.person_rounded,
+                iconColor: AppColors.slate,
+                onTap: () {
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(const SnackBar(content: Text('Edit profile')));
+                },
               ),
             ],
           ),
@@ -256,16 +415,25 @@ class _StudentExploreScreenState extends State<StudentExploreScreen> {
           .toList();
     }
     if (selectedRequirement == 'Low Fees') {
-      return exploreColleges.where((item) => _parseFee(item.fees) <= 2.0).toList();
+      return exploreColleges
+          .where((item) => _parseFee(item.fees) <= 2.0)
+          .toList();
     }
     if (selectedRequirement == 'High Intake') {
-      return exploreColleges.where((item) => _parseInt(item.intake) >= 280).toList();
+      return exploreColleges
+          .where((item) => _parseInt(item.intake) >= 280)
+          .toList();
     }
     return exploreColleges;
   }
 
-  List<FeedItem> _jobFeed() {
-    return studentFeed.where((item) => item.tag == 'Job').toList();
+  List<JobItem> _jobFeed() {
+    // Combine all jobs from all categories
+    final allJobs = <JobItem>[];
+    for (final jobs in jobsByType.values) {
+      allJobs.addAll(jobs);
+    }
+    return allJobs;
   }
 
   double _parsePercent(String value) {
@@ -313,7 +481,8 @@ class _StudentExploreScreenState extends State<StudentExploreScreen> {
                   valueListenable: studentCollegeSearchEnabled,
                   builder: (context, value, _) => SettingToggle(
                     title: 'College Search',
-                    description: 'Enable search and recommendations for colleges.',
+                    description:
+                        'Enable search and recommendations for colleges.',
                     value: value,
                     onChanged: (next) {
                       setStudentCollegeSearchEnabled(next);
@@ -406,28 +575,64 @@ class _StudentExploreScreenState extends State<StudentExploreScreen> {
             builder: (context, enabled, _) {
               if (!enabled) {
                 return const AppCard(
-                  child: Text('College search is currently turned off in settings.'),
+                  child: Text(
+                    'College search is currently turned off in settings.',
+                  ),
                 );
               }
 
-              return LayoutBuilder(
-                builder: (context, constraints) {
-                  final cardWidth = constraints.maxWidth >= 900
-                      ? 360.0
-                      : constraints.maxWidth;
-                  return Wrap(
-                    spacing: 16,
-                    runSpacing: 16,
-                    children: colleges
-                        .map(
-                          (college) => SizedBox(
-                            width: cardWidth,
-                            child: CollegeCard(data: college),
-                          ),
-                        )
-                        .toList(),
-                  );
-                },
+              return GridView.count(
+                crossAxisCount: 3,
+                mainAxisSpacing: 16,
+                crossAxisSpacing: 16,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                children: colleges
+                    .map(
+                      (college) => ItemCard(
+                        title: college.name,
+                        subtitle: college.course,
+                        meta: '${college.fees} | Placement ${college.placement}',
+                        status: college.status,
+                        tags: ['${college.location}', 'Intake: ${college.intake}'],
+                        onViewTap: () {
+                          showDialog(
+                            context: context,
+                            builder: (_) => DetailModal(
+                              title: college.name,
+                              subtitle: college.course,
+                              description: 'A leading institution offering quality education.',
+                              details: {
+                                'Course': college.course,
+                                'Fees': college.fees,
+                                'Placement': '${college.placement}%',
+                                'Intake': college.intake,
+                                'Location': college.location,
+                              },
+                              tags: [college.status],
+                              actionLabel: 'Apply Now',
+                              onAction: () {
+                                Navigator.pop(context);
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text('Applied to ${college.name}')),
+                                );
+                              },
+                            ),
+                          );
+                        },
+                        onApplyTap: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Applied to ${college.name}')),
+                          );
+                        },
+                        onSaveTap: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Saved ${college.name}')),
+                          );
+                        },
+                      ),
+                    )
+                    .toList(),
               );
             },
           ),
@@ -442,15 +647,65 @@ class _StudentExploreScreenState extends State<StudentExploreScreen> {
             builder: (context, enabled, _) {
               if (!enabled) {
                 return const AppCard(
-                  child: Text('Job search is currently turned off in settings.'),
+                  child: Text(
+                    'Job search is currently turned off in settings.',
+                  ),
                 );
               }
-              return Column(
+              return GridView.count(
+                crossAxisCount: 3,
+                mainAxisSpacing: 16,
+                crossAxisSpacing: 16,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
                 children: jobs
                     .map(
-                      (item) => Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: FeedCard(item: item),
+                      (job) => ItemCard(
+                        title: job.title,
+                        subtitle: job.company,
+                        meta: '${job.location} | ${job.salary}',
+                        status: job.type,
+                        tags: [],
+                        onViewTap: () {
+                          showDialog(
+                            context: context,
+                            builder: (_) => DetailModal(
+                              title: job.title,
+                              subtitle: job.company,
+                              description: 'An exciting opportunity to grow your career.',
+                              details: {
+                                'Company': job.company,
+                                'Location': job.location,
+                                'Salary': job.salary,
+                                'Job Type': job.type,
+                              },
+                              tags: [job.type],
+                              actionLabel: 'Apply Now',
+                              onAction: () {
+                                Navigator.pop(context);
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content:
+                                        Text('Applied to ${job.title} at ${job.company}'),
+                                  ),
+                                );
+                              },
+                            ),
+                          );
+                        },
+                        onApplyTap: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content:
+                                  Text('Applied to ${job.title} at ${job.company}'),
+                            ),
+                          );
+                        },
+                        onSaveTap: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Saved ${job.title}')),
+                          );
+                        },
                       ),
                     )
                     .toList(),
@@ -498,7 +753,8 @@ class StudentSettingsScreen extends StatelessWidget {
                   valueListenable: studentJobSearchEnabled,
                   builder: (context, value, _) => SettingToggle(
                     title: 'Look for Jobs',
-                    description: 'Turn on/off job discovery and hiring updates.',
+                    description:
+                        'Turn on/off job discovery and hiring updates.',
                     value: value,
                     onChanged: (next) {
                       setStudentJobSearchEnabled(next);
@@ -508,29 +764,33 @@ class StudentSettingsScreen extends StatelessWidget {
                 const Divider(height: 32),
                 ValueListenableBuilder<String>(
                   valueListenable: studentRequirementPreset,
-                  builder: (context, value, _) => DropdownButtonFormField<String>(
-                    value: value,
-                    decoration: const InputDecoration(
-                      labelText: 'Default College Requirement',
-                    ),
-                    items: const [
-                      DropdownMenuItem(value: 'All', child: Text('All')),
-                      DropdownMenuItem(
-                        value: 'High Placement',
-                        child: Text('High Placement'),
+                  builder: (context, value, _) =>
+                      DropdownButtonFormField<String>(
+                        value: value,
+                        decoration: const InputDecoration(
+                          labelText: 'Default College Requirement',
+                        ),
+                        items: const [
+                          DropdownMenuItem(value: 'All', child: Text('All')),
+                          DropdownMenuItem(
+                            value: 'High Placement',
+                            child: Text('High Placement'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'Low Fees',
+                            child: Text('Low Fees'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'High Intake',
+                            child: Text('High Intake'),
+                          ),
+                        ],
+                        onChanged: (next) {
+                          if (next != null) {
+                            setStudentRequirementPreset(next);
+                          }
+                        },
                       ),
-                      DropdownMenuItem(value: 'Low Fees', child: Text('Low Fees')),
-                      DropdownMenuItem(
-                        value: 'High Intake',
-                        child: Text('High Intake'),
-                      ),
-                    ],
-                    onChanged: (next) {
-                      if (next != null) {
-                        setStudentRequirementPreset(next);
-                      }
-                    },
-                  ),
                 ),
               ],
             ),
@@ -555,12 +815,46 @@ class StudentApplicationsScreen extends StatelessWidget {
             subtitle: 'Track every application and move forward fast.',
           ),
           const SizedBox(height: 16),
-          Column(
+          GridView.count(
+            crossAxisCount: 3,
+            mainAxisSpacing: 16,
+            crossAxisSpacing: 16,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            childAspectRatio: 1.1,
             children: studentApplications
                 .map(
-                  (item) => Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: ApplicationCard(item: item),
+                  (app) => ItemCard(
+                    title: app.name,
+                    subtitle: app.stage,
+                    meta: 'Status: ${app.status}',
+                    statusColor: app.status == 'Shortlisted'
+                        ? AppColors.teal
+                        : app.status == 'Rejected'
+                            ? AppColors.coral
+                            : AppColors.amber,
+                    onViewTap: () {
+                      showDialog(
+                        context: context,
+                        builder: (_) => DetailModal(
+                          title: app.name,
+                          subtitle: app.stage,
+                          description: 'Your application details and progress.',
+                          details: {
+                            'Stage': app.stage,
+                            'Status': app.status,
+                            'Applied': 'Jan 15, 2024',
+                          },
+                          tags: [app.status],
+                          actionLabel: 'View More',
+                        ),
+                      );
+                    },
+                    onApplyTap: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Update application - ${app.name}')),
+                      );
+                    },
                   ),
                 )
                 .toList(),
@@ -585,12 +879,39 @@ class StudentMessagesScreen extends StatelessWidget {
             subtitle: 'Chat with colleges and recruiters.',
           ),
           const SizedBox(height: 16),
-          Column(
+          GridView.count(
+            crossAxisCount: 3,
+            mainAxisSpacing: 16,
+            crossAxisSpacing: 16,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            childAspectRatio: 0.95,
             children: studentChatThreads
                 .map(
-                  (thread) => Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: ChatCard(thread: thread),
+                  (thread) => ItemCard(
+                    title: thread.name,
+                    subtitle: thread.snippet,
+                    meta: thread.time,
+                    status: thread.tag,
+                    statusColor: thread.tag == 'College'
+                        ? AppColors.teal
+                        : AppColors.coral,
+                    onViewTap: () {
+                      showDialog(
+                        context: context,
+                        builder: (_) => DetailModal(
+                          title: thread.name,
+                          subtitle: thread.tag,
+                          description: thread.snippet,
+                          details: {
+                            'Type': thread.tag,
+                            'Last Message': thread.time,
+                          },
+                          tags: [thread.tag],
+                          actionLabel: 'Open Chat',
+                        ),
+                      );
+                    },
                   ),
                 )
                 .toList(),
@@ -615,12 +936,163 @@ class StudentSavedScreen extends StatelessWidget {
             subtitle: 'Keep your short list close.',
           ),
           const SizedBox(height: 16),
-          Column(
+          GridView.count(
+            crossAxisCount: 3,
+            mainAxisSpacing: 16,
+            crossAxisSpacing: 16,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            childAspectRatio: 1.15,
             children: studentSaved
                 .map(
-                  (item) => Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: SavedCard(item: item),
+                  (item) => ItemCard(
+                    title: item.title,
+                    subtitle: item.subtitle,
+                    onViewTap: () {
+                      showDialog(
+                        context: context,
+                        builder: (_) => DetailModal(
+                          title: item.title,
+                          subtitle: item.subtitle,
+                          description: 'A saved item from your search.',
+                          details: {
+                            'Type': 'Saved Item',
+                            'Saved': 'Recently',
+                          },
+                          tags: ['Saved'],
+                          actionLabel: 'Apply Now',
+                        ),
+                      );
+                    },
+                    onApplyTap: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Apply to ${item.title}')),
+                      );
+                    },
+                    onSaveTap: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Removed ${item.title} from saved')),
+                      );
+                    },
+                  ),
+                )
+                .toList(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class StudentJobsScreen extends StatefulWidget {
+  const StudentJobsScreen({super.key});
+
+  @override
+  State<StudentJobsScreen> createState() => _StudentJobsScreenState();
+}
+
+class _StudentJobsScreenState extends State<StudentJobsScreen> {
+  String _selectedJobType = 'Software Engineering';
+
+  @override
+  Widget build(BuildContext context) {
+    final allJobTypes = jobsByType.keys.toList();
+    final selectedJobs = jobsByType[_selectedJobType] ?? [];
+
+    return ContentScroll(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const PageHeader(
+            title: 'Jobs',
+            subtitle: 'Explore opportunities by job type.',
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'Filter by job type',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: allJobTypes
+                .map(
+                  (jobType) => ChoiceChip(
+                    label: Text(jobType),
+                    selected: _selectedJobType == jobType,
+                    onSelected: (selected) {
+                      if (selected) {
+                        setState(() => _selectedJobType = jobType);
+                      }
+                    },
+                  ),
+                )
+                .toList(),
+          ),
+          const SizedBox(height: 24),
+          SectionHeader(
+            title: '$_selectedJobType opportunities',
+            subtitle: '${selectedJobs.length} positions available.',
+          ),
+          const SizedBox(height: 16),
+          GridView.count(
+            crossAxisCount: 3,
+            mainAxisSpacing: 16,
+            crossAxisSpacing: 16,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            childAspectRatio: 1.05,
+            children: selectedJobs
+                .map(
+                  (job) => ItemCard(
+                    title: job.title,
+                    subtitle: job.company,
+                    meta: '${job.location} | ${job.salary}',
+                    status: job.type,
+                    statusColor: AppColors.teal,
+                    onViewTap: () {
+                      showDialog(
+                        context: context,
+                        builder: (_) => DetailModal(
+                          title: job.title,
+                          subtitle: job.company,
+                          description: 'An exciting opportunity to grow your career.',
+                          details: {
+                            'Company': job.company,
+                            'Location': job.location,
+                            'Salary': job.salary,
+                            'Job Type': job.type,
+                          },
+                          tags: [job.type],
+                          actionLabel: 'Apply Now',
+                          onAction: () {
+                            Navigator.pop(context);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content:
+                                    Text('Applied to ${job.title} at ${job.company}'),
+                              ),
+                            );
+                          },
+                        ),
+                      );
+                    },
+                    onApplyTap: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content:
+                              Text('Applied to ${job.title} at ${job.company}'),
+                        ),
+                      );
+                    },
+                    onSaveTap: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Saved ${job.title}')),
+                      );
+                    },
                   ),
                 )
                 .toList(),

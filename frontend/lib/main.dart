@@ -6,6 +6,7 @@ import 'models/user_models.dart';
 import 'auth/auth_flow.dart';
 import 'common/widgets/sidebar_menu.dart';
 import 'common/feature_flags.dart';
+import 'common/role_toggles.dart';
 import 'student/screens/student_screens.dart';
 import 'college/screens/college_screens.dart';
 import 'company/screens/company_screens.dart';
@@ -47,12 +48,46 @@ class _AppShellState extends State<AppShell> {
   void initState() {
     super.initState();
     _restoreSession();
+
+    // Safety timeout - force loading to complete after 5 seconds max
+    Future.delayed(const Duration(seconds: 5), () {
+      if (mounted && _loading) {
+        debugPrint('Loading timeout - forcing completion');
+        setState(() {
+          _loading = false;
+        });
+      }
+    });
   }
 
   Future<void> _restoreSession() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      await loadFeatureFlags();
+      // Load all async data with timeout protection
+      await Future.wait([
+        loadFeatureFlags().timeout(
+          const Duration(seconds: 2),
+          onTimeout: () {
+            debugPrint('Feature flags load timeout');
+          },
+        ),
+        RoleToggles.loadToggles().timeout(
+          const Duration(seconds: 2),
+          onTimeout: () {
+            debugPrint('Role toggles load timeout');
+          },
+        ),
+      ], eagerError: false).catchError((e) {
+        debugPrint('Error loading initial data: $e');
+      });
+
+      final prefs = await SharedPreferences.getInstance().timeout(
+        const Duration(seconds: 2),
+        onTimeout: () {
+          debugPrint('SharedPreferences timeout on web');
+          throw Exception('SharedPreferences timeout');
+        },
+      );
+
       final roleName = prefs.getString(_roleKey);
       final email = prefs.getString(_emailKey);
       final name = prefs.getString(_nameKey);
@@ -69,7 +104,8 @@ class _AppShellState extends State<AppShell> {
         _session = UserSession(role: role, email: email, name: resolvedName);
       }
     } catch (e) {
-      debugPrint('SharedPreferences not available: $e');
+      debugPrint('Session restore error (non-blocking): $e');
+      // Continue anyway - session will be null and user goes to login
     }
 
     if (mounted) {
@@ -205,6 +241,7 @@ class _RoleScaffoldState extends State<RoleScaffold> {
             () => _buildStudentMessages(),
           ),
           NavItem('Saved', Icons.bookmark_rounded, () => _buildStudentSaved()),
+          NavItem('Jobs', Icons.work_rounded, () => _buildStudentJobs()),
           NavItem(
             'Profile',
             Icons.person_rounded,
@@ -391,6 +428,7 @@ class _RoleScaffoldState extends State<RoleScaffold> {
   Widget _buildStudentApplications() => const StudentApplicationsScreen();
   Widget _buildStudentMessages() => const StudentMessagesScreen();
   Widget _buildStudentSaved() => const StudentSavedScreen();
+  Widget _buildStudentJobs() => const StudentJobsScreen();
   Widget _buildStudentProfile() => StudentProfileScreen(
     userName: _safeSession.name,
     userEmail: _safeSession.email,
