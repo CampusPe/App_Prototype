@@ -37,7 +37,7 @@ class _GridCardState extends State<GridCard> {
         onTap: widget.onTap ?? () {},
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
@@ -61,7 +61,7 @@ class _GridCardState extends State<GridCard> {
                 children: [
                   Icon(
                     widget.icon,
-                    size: 28,
+                    size: 24,
                     color: widget.iconColor ?? AppColors.teal,
                   ),
                   const SizedBox(height: 8),
@@ -99,7 +99,7 @@ class _GridCardState extends State<GridCard> {
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           color: AppColors.info,
                           fontWeight: FontWeight.w600,
-                          fontSize: 9,
+                          fontSize: 8,
                         ),
                       ),
                     ),

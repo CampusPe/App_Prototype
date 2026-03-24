@@ -206,6 +206,7 @@ class InvitationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isPending = item.status.toLowerCase().contains('pending');
     return AppCard(
       padding: const EdgeInsets.all(16),
       child: Row(
@@ -224,7 +225,7 @@ class InvitationCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Salary ${item.salary}',
+                  'Salary ${item.salary} | Status: ${item.status}',
                   style: Theme.of(
                     context,
                   ).textTheme.bodySmall?.copyWith(color: AppColors.slate),
@@ -232,15 +233,25 @@ class InvitationCard extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(width: 12),
+          StatusPill.fromStatus(item.status),
+          const SizedBox(width: 12),
           Wrap(
             spacing: 8,
-            children: const [
-              ActionButton(
-                label: 'Accept',
-                icon: Icons.check_rounded,
-                filled: true,
-              ),
-              ActionButton(label: 'Reject', icon: Icons.close_rounded),
+            children: [
+              if (isPending)
+                const ActionButton(
+                  label: 'Accept',
+                  icon: Icons.check_rounded,
+                  filled: true,
+                ),
+              if (isPending)
+                const ActionButton(label: 'Reject', icon: Icons.close_rounded),
+              if (!isPending)
+                const ActionButton(
+                  label: 'View connection',
+                  icon: Icons.link,
+                ),
             ],
           ),
         ],

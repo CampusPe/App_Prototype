@@ -25,31 +25,67 @@ final List<RoleItem> companyRoles = [
     jobType: 'Full-time',
     salary: '12 LPA',
     accepting: true,
+    requiredSkills: ['React', 'TypeScript', 'UI'],
+    eligibleCourses: ['CSE', 'IT'],
   ),
   RoleItem(
     title: 'Data Analyst',
     jobType: 'Intern',
     salary: '8 LPA',
     accepting: true,
+    requiredSkills: ['SQL', 'Python', 'BI'],
+    eligibleCourses: ['CSE', 'IT', 'Statistics'],
   ),
 ];
 
-const List<CollegeItem> companyColleges = [
-  CollegeItem(name: 'IIT Delhi', status: 'Open'),
-  CollegeItem(name: 'BITS Pilani', status: 'Open'),
-  CollegeItem(name: 'NIT Trichy', status: 'Limited'),
+const List<CompanyConnectionItem> companyConnections = [
+  CompanyConnectionItem(
+    college: 'IIT Delhi',
+    status: 'Connected',
+    roles: 'Frontend Dev, Data Analyst',
+    connectionId: 'CON-501',
+  ),
+  CompanyConnectionItem(
+    college: 'BITS Pilani',
+    status: 'Invited',
+    roles: 'Data Analyst',
+    connectionId: 'CON-508',
+  ),
+  CompanyConnectionItem(
+    college: 'NIT Trichy',
+    status: 'Connected',
+    roles: 'Frontend Dev',
+    connectionId: 'CON-512',
+  ),
 ];
 
-const List<CandidateItem> companyCandidates = [
-  CandidateItem(
+const List<CompanyApplicationItem> companyApplications = [
+  CompanyApplicationItem(
     name: 'Rahul Sharma',
-    course: 'CSE',
+    course: 'B.Tech CSE',
+    role: 'Frontend Dev',
+    stage: 'Review',
+    status: 'Applied',
     skills: ['React', 'Node', 'UI'],
+    applicationId: 'APP-2001',
   ),
-  CandidateItem(
+  CompanyApplicationItem(
     name: 'Aisha Verma',
-    course: 'IT',
-    skills: ['Flutter', 'Dart', 'Firebase'],
+    course: 'B.Tech IT',
+    role: 'Data Analyst',
+    stage: 'Interview',
+    status: 'Shortlisted',
+    skills: ['Flutter', 'Dart', 'SQL'],
+    applicationId: 'APP-2003',
+  ),
+  CompanyApplicationItem(
+    name: 'Neha Singh',
+    course: 'B.Tech CSE',
+    role: 'Frontend Dev',
+    stage: 'Offer',
+    status: 'Selected',
+    skills: ['React', 'UX', 'Testing'],
+    applicationId: 'APP-2006',
   ),
 ];
 
@@ -69,17 +105,65 @@ const List<CompanyInviteItem> companyInvites = [
 const List<ChatThread> companyThreads = [
   ChatThread(
     name: 'IIT Delhi Placement Cell',
-    snippet: 'We have shared the candidate shortlist.',
+    snippet: 'We have shared the application shortlist.',
     time: '4h',
     tag: 'College',
   ),
   ChatThread(
-    name: 'Rahul Sharma',
-    snippet: 'Thank you for the update!',
+    name: 'Application Thread | Rahul Sharma',
+    snippet: 'Interview feedback is now available.',
     time: '1d',
-    tag: 'Candidate',
+    tag: 'Application',
   ),
 ];
+
+class CompanyApplicationItem {
+  final String name;
+  final String course;
+  final String role;
+  final String stage;
+  final String status;
+  final List<String> skills;
+  final String applicationId;
+
+  const CompanyApplicationItem({
+    required this.name,
+    required this.course,
+    required this.role,
+    required this.stage,
+    required this.status,
+    required this.skills,
+    required this.applicationId,
+  });
+}
+
+class CompanyConnectionItem {
+  final String college;
+  final String status;
+  final String roles;
+  final String connectionId;
+
+  const CompanyConnectionItem({
+    required this.college,
+    required this.status,
+    required this.roles,
+    required this.connectionId,
+  });
+}
+
+Color _applicationStatusColor(String status) {
+  final normalized = status.toLowerCase();
+  if (normalized.contains('selected') || normalized.contains('offer')) {
+    return AppColors.teal;
+  }
+  if (normalized.contains('shortlist') || normalized.contains('interview')) {
+    return AppColors.info;
+  }
+  if (normalized.contains('rejected')) {
+    return AppColors.coral;
+  }
+  return AppColors.amber;
+}
 
 class CompanyDashboardScreen extends StatefulWidget {
   const CompanyDashboardScreen({super.key});
@@ -99,7 +183,7 @@ class _CompanyDashboardScreenState extends State<CompanyDashboardScreen> {
             valueListenable: companyInstantHiringEnabled,
             builder: (context, hiringActive, _) => PageHeader(
               title: 'Company Dashboard',
-              subtitle: 'Quick overview of hiring operations.',
+              subtitle: 'Manage roles, colleges, and applications in one flow.',
               trailing: StatusRibbon(
                 label: 'Hiring Status',
                 status: hiringActive ? 'Open to Hire' : 'Hiring Paused',
@@ -122,16 +206,16 @@ class _CompanyDashboardScreenState extends State<CompanyDashboardScreen> {
                 tint: AppColors.teal,
               ),
               StatCard(
-                label: 'Colleges connected',
-                value: '6',
-                helper: '3 invites pending',
+                label: 'Connected colleges',
+                value: '3',
+                helper: '1 invite pending',
                 icon: Icons.apartment_rounded,
                 tint: AppColors.info,
               ),
               StatCard(
-                label: 'Candidates',
-                value: '42',
-                helper: '12 shortlisted',
+                label: 'Applications',
+                value: '3',
+                helper: '1 shortlisted',
                 icon: Icons.people_alt_rounded,
                 tint: AppColors.coral,
               ),
@@ -149,6 +233,7 @@ class _CompanyDashboardScreenState extends State<CompanyDashboardScreen> {
             crossAxisSpacing: 16,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
+            childAspectRatio: 1.2,
             children: [
               GridCard(
                 title: 'Roles',
@@ -165,10 +250,10 @@ class _CompanyDashboardScreenState extends State<CompanyDashboardScreen> {
               ),
               GridCard(
                 title: 'Colleges',
-                subtitle: '6 connected',
+                subtitle: '3 connections',
                 icon: Icons.apartment_rounded,
                 iconColor: AppColors.info,
-                badge: 3,
+                badge: 1,
                 badgeLabel: 'pending',
                 onTap: () {
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -178,10 +263,10 @@ class _CompanyDashboardScreenState extends State<CompanyDashboardScreen> {
               ),
               GridCard(
                 title: 'Candidates',
-                subtitle: '42 total candidates',
+                subtitle: '3 applications',
                 icon: Icons.people_alt_rounded,
                 iconColor: AppColors.coral,
-                badge: 12,
+                badge: 1,
                 badgeLabel: 'shortlisted',
                 onTap: () {
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -239,8 +324,8 @@ class _CompanyDashboardScreenState extends State<CompanyDashboardScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SectionHeader(
-                    title: 'Campus Hiring',
-                    subtitle: 'Active campus recruitment drives.',
+                    title: 'Connections snapshot',
+                    subtitle: 'Partner colleges linked to your roles.',
                   ),
                   const SizedBox(height: 16),
                   GridView.count(
@@ -249,47 +334,31 @@ class _CompanyDashboardScreenState extends State<CompanyDashboardScreen> {
                     crossAxisSpacing: 16,
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    children: [
-                      GridCard(
-                        title: 'IIT Delhi',
-                        subtitle: '15 applications',
-                        icon: Icons.apartment_rounded,
-                        iconColor: AppColors.teal,
-                        badge: 15,
-                        badgeLabel: 'applications',
-                        onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('View IIT Delhi campus drive')),
-                          );
-                        },
-                      ),
-                      GridCard(
-                        title: 'BITS Pilani',
-                        subtitle: '8 applications',
-                        icon: Icons.apartment_rounded,
-                        iconColor: AppColors.info,
-                        badge: 8,
-                        badgeLabel: 'applications',
-                        onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('View BITS Pilani campus drive')),
-                          );
-                        },
-                      ),
-                      GridCard(
-                        title: 'NIT Trichy',
-                        subtitle: '5 applications',
-                        icon: Icons.apartment_rounded,
-                        iconColor: AppColors.coral,
-                        badge: 5,
-                        badgeLabel: 'applications',
-                        onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('View NIT Trichy campus drive')),
-                          );
-                        },
-                      ),
-                    ],
+                    childAspectRatio: 1.2,
+                    children: companyConnections
+                        .map(
+                          (connection) => GridCard(
+                            title: connection.college,
+                            subtitle: connection.roles,
+                            icon: Icons.apartment_rounded,
+                            iconColor: connection.status == 'Connected'
+                                ? AppColors.teal
+                                : AppColors.amber,
+                            badge: connection.status == 'Connected' ? 1 : 0,
+                            badgeLabel:
+                                connection.status == 'Connected' ? 'live' : null,
+                            onTap: () {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'View connection ${connection.connectionId}',
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        )
+                        .toList(),
                   ),
                   const SizedBox(height: 32),
                 ],
@@ -326,7 +395,24 @@ class _CompanyRolesScreenState extends State<CompanyRolesScreen> {
         children: [
           const PageHeader(
             title: 'Roles',
-            subtitle: 'Control each role with clear toggles and actions.',
+            subtitle: 'Create roles with skills and eligible courses.',
+          ),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: const [
+              ActionButton(
+                label: 'Add role',
+                icon: Icons.add_rounded,
+                filled: true,
+              ),
+              ActionButton(label: 'Edit role', icon: Icons.edit_rounded),
+              ActionButton(
+                label: 'Delete role',
+                icon: Icons.delete_outline_rounded,
+              ),
+            ],
           ),
           const SizedBox(height: 16),
           GridView.count(
@@ -335,17 +421,22 @@ class _CompanyRolesScreenState extends State<CompanyRolesScreen> {
             crossAxisSpacing: 16,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            childAspectRatio: 1.1,
+            childAspectRatio: 1.3,
             children: _roles
                 .map(
                   (role) => ItemCard(
                     title: role.title,
                     subtitle: role.jobType,
-                    meta: role.salary,
+                    meta: '${role.salary} | ${role.jobType}',
                     status: role.accepting ? 'Accepting' : 'Closed',
                     statusColor: role.accepting
                         ? AppColors.teal
                         : AppColors.slate,
+                    skills: role.requiredSkills ?? const [],
+                    tags: [
+                      if ((role.eligibleCourses ?? const []).isNotEmpty)
+                        'Eligible: ${(role.eligibleCourses ?? const []).join(', ')}',
+                    ],
                     onViewTap: () {
                       showDialog(
                         context: context,
@@ -357,6 +448,10 @@ class _CompanyRolesScreenState extends State<CompanyRolesScreen> {
                             'Job Type': role.jobType,
                             'Salary': role.salary,
                             'Status': role.accepting ? 'Accepting' : 'Closed',
+                            'Required skills':
+                                (role.requiredSkills ?? const []).join(', '),
+                            'Eligible courses':
+                                (role.eligibleCourses ?? const []).join(', '),
                           },
                           tags: [role.accepting ? 'Accepting' : 'Closed'],
                           actionLabel: 'Toggle Status',
@@ -385,6 +480,160 @@ class _CompanyRolesScreenState extends State<CompanyRolesScreen> {
   }
 }
 
+class CompanyPostJobScreen extends StatefulWidget {
+  const CompanyPostJobScreen({super.key});
+
+  @override
+  State<CompanyPostJobScreen> createState() => _CompanyPostJobScreenState();
+}
+
+class _CompanyPostJobScreenState extends State<CompanyPostJobScreen> {
+  final TextEditingController _titleController = TextEditingController();
+  final TextEditingController _locationController = TextEditingController();
+  final TextEditingController _salaryController = TextEditingController();
+  final TextEditingController _skillsController = TextEditingController();
+  final TextEditingController _coursesController = TextEditingController();
+  String _jobType = 'Full-time';
+  bool _aiAssist = true;
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _locationController.dispose();
+    _salaryController.dispose();
+    _skillsController.dispose();
+    _coursesController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final jobTypes = ['Full-time', 'Internship', 'Part-time', 'Contract'];
+
+    return ContentScroll(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const PageHeader(
+            title: 'Post a Job',
+            subtitle: 'AI-assisted job creation in a few steps.',
+          ),
+          const SizedBox(height: 16),
+          AppCard(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  controller: _titleController,
+                  decoration: const InputDecoration(
+                    labelText: 'Job title',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Job type',
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: jobTypes
+                      .map(
+                        (type) => ChoiceChip(
+                          label: Text(type),
+                          selected: _jobType == type,
+                          onSelected: (selected) {
+                            if (selected) {
+                              setState(() => _jobType = type);
+                            }
+                          },
+                        ),
+                      )
+                      .toList(),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _locationController,
+                  decoration: const InputDecoration(
+                    labelText: 'Location',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _salaryController,
+                  decoration: const InputDecoration(
+                    labelText: 'Salary range',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _skillsController,
+                  decoration: const InputDecoration(
+                    labelText: 'Required skills (comma separated)',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _coursesController,
+                  decoration: const InputDecoration(
+                    labelText: 'Eligible courses (comma separated)',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'AI assist',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    Switch(
+                      value: _aiAssist,
+                      activeColor: AppColors.teal,
+                      onChanged: (value) {
+                        setState(() {
+                          _aiAssist = value;
+                        });
+                      },
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  _aiAssist
+                      ? 'AI will suggest skills and matching courses.'
+                      : 'AI assist is off.',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppColors.slate,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                ActionButton(
+                  label: 'Post job',
+                  icon: Icons.send_rounded,
+                  filled: true,
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Job posted successfully')),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class CompanyCollegesScreen extends StatelessWidget {
   const CompanyCollegesScreen({super.key});
 
@@ -396,7 +645,7 @@ class CompanyCollegesScreen extends StatelessWidget {
         children: [
           const PageHeader(
             title: 'Colleges',
-            subtitle: 'Find colleges open for campus hiring.',
+            subtitle: 'Manage partner connections and invitations.',
           ),
           const SizedBox(height: 16),
           Row(
@@ -422,7 +671,7 @@ class CompanyCollegesScreen extends StatelessWidget {
               if (!campusHiringOn) {
                 return const AppCard(
                   child: Text(
-                    'Campus hiring is off. Turn it on to see available colleges.',
+                    'Campus hiring is off. Turn it on to view colleges.',
                   ),
                 );
               }
@@ -433,38 +682,43 @@ class CompanyCollegesScreen extends StatelessWidget {
                 crossAxisSpacing: 16,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                childAspectRatio: 1.2,
-                children: companyColleges
+                childAspectRatio: 1.35,
+                children: companyConnections
                     .map(
                       (college) => ItemCard(
-                        title: college.name,
-                        subtitle: college.status,
-                        meta: 'Campus hiring opportunity',
+                        title: college.college,
+                        subtitle: college.roles,
+                        meta: 'Status: ${college.status}',
                         status: college.status,
-                        statusColor: college.status == 'Open'
+                        statusColor: college.status == 'Connected'
                             ? AppColors.teal
                             : AppColors.amber,
-                        tags: ['College'],
+                        tags: ['Connection', college.connectionId],
                         onViewTap: () {
                           showDialog(
                             context: context,
                             builder: (_) => DetailModal(
-                              title: college.name,
+                              title: college.college,
                               subtitle: college.status,
-                              description: 'Campus hiring opportunity details.',
+                              description: 'College connection details.',
                               details: {
+                                'Connection ID': college.connectionId,
                                 'Status': college.status,
-                                'Type': 'Campus Hiring',
+                                'Roles': college.roles,
+                                'Model': 'collegeId <-> companyId',
                               },
-                              tags: ['College', college.status],
-                              actionLabel: 'Send Invite',
+                              tags: ['Connection', college.status],
+                              actionLabel: college.status == 'Connected'
+                                  ? 'View roles'
+                                  : 'Send invite',
                             ),
                           );
                         },
                         onApplyTap: () {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text('Send invite to ${college.name}'),
+                              content:
+                                  Text('Send invite to ${college.college}'),
                             ),
                           );
                         },
@@ -491,7 +745,7 @@ class CompanyCandidatesScreen extends StatelessWidget {
         children: [
           const PageHeader(
             title: 'Candidates',
-            subtitle: 'Shortlist, hire, or chat with students.',
+            subtitle: 'Application-first view of candidates.',
           ),
           const SizedBox(height: 16),
           GridView.count(
@@ -500,13 +754,16 @@ class CompanyCandidatesScreen extends StatelessWidget {
             crossAxisSpacing: 16,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            childAspectRatio: 1.05,
-            children: companyCandidates
+            childAspectRatio: 1.3,
+            children: companyApplications
                 .map(
                   (candidate) => ItemCard(
                     title: candidate.name,
                     subtitle: candidate.course,
-                    meta: 'Student',
+                    meta:
+                        'Role: ${candidate.role} | Stage: ${candidate.stage}',
+                    status: candidate.status,
+                    statusColor: _applicationStatusColor(candidate.status),
                     skills: candidate.skills,
                     onViewTap: () {
                       showDialog(
@@ -514,20 +771,29 @@ class CompanyCandidatesScreen extends StatelessWidget {
                         builder: (_) => DetailModal(
                           title: candidate.name,
                           subtitle: candidate.course,
-                          description: 'Candidate profile and qualifications.',
+                          description:
+                              'Application record driving candidate decisions.',
                           details: {
                             'Course': candidate.course,
-                            'Type': 'Student',
+                            'Role': candidate.role,
+                            'Stage': candidate.stage,
+                            'Status': candidate.status,
+                            'Application ID': candidate.applicationId,
+                            'Actions':
+                                'Shortlist | Reject | Schedule interview',
                           },
                           tags: candidate.skills.take(2).toList(),
-                          actionLabel: 'Send Offer',
-                        ),
-                      );
-                    },
-                    onApplyTap: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('Send offer to ${candidate.name}'),
+                          actionLabel: 'Schedule interview',
+                          onAction: () {
+                            Navigator.pop(context);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'Schedule interview for ${candidate.name}',
+                                ),
+                              ),
+                            );
+                          },
                         ),
                       );
                     },
@@ -552,7 +818,7 @@ class CompanyInvitationsScreen extends StatelessWidget {
         children: [
           const PageHeader(
             title: 'Invitations',
-            subtitle: 'Track invitations sent to colleges.',
+            subtitle: 'Track sent invites and connection status.',
           ),
           const SizedBox(height: 16),
           Column(
@@ -582,7 +848,7 @@ class CompanyMessagesScreen extends StatelessWidget {
         children: [
           const PageHeader(
             title: 'Messages',
-            subtitle: 'Chat with colleges and candidates.',
+            subtitle: 'Unified communication for colleges and candidates.',
           ),
           const SizedBox(height: 16),
           Column(
@@ -623,6 +889,7 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
   late final TextEditingController _emailController;
   late final TextEditingController _industryController;
   late final TextEditingController _openRolesController;
+  late final TextEditingController _hiringStatsController;
   late final TextEditingController _locationsController;
   late final TextEditingController _partnersController;
 
@@ -633,6 +900,7 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
     _emailController = TextEditingController();
     _industryController = TextEditingController();
     _openRolesController = TextEditingController();
+    _hiringStatsController = TextEditingController();
     _locationsController = TextEditingController();
     _partnersController = TextEditingController();
     _loadProfile();
@@ -644,6 +912,7 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
     _emailController.dispose();
     _industryController.dispose();
     _openRolesController.dispose();
+    _hiringStatsController.dispose();
     _locationsController.dispose();
     _partnersController.dispose();
     super.dispose();
@@ -658,9 +927,10 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
           'name': widget.companyName,
           'email': widget.companyEmail,
           'industry': 'Product & SaaS',
-          'open_roles': '2 Active',
+          'open_roles': '2 Roles',
+          'hiring_stats': '3 applications | 1 shortlisted',
           'locations': 'Bengaluru, Pune',
-          'partners': '6 Colleges',
+          'partners': '3 Colleges',
         },
       );
 
@@ -669,9 +939,11 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
       _nameController.text = data['name'] ?? widget.companyName;
       _emailController.text = data['email'] ?? widget.companyEmail;
       _industryController.text = data['industry'] ?? 'Product & SaaS';
-      _openRolesController.text = data['open_roles'] ?? '2 Active';
+      _openRolesController.text = data['open_roles'] ?? '2 Roles';
+      _hiringStatsController.text =
+          data['hiring_stats'] ?? '3 applications | 1 shortlisted';
       _locationsController.text = data['locations'] ?? 'Bengaluru, Pune';
-      _partnersController.text = data['partners'] ?? '6 Colleges';
+      _partnersController.text = data['partners'] ?? '3 Colleges';
 
       setState(() {
         _loading = false;
@@ -696,6 +968,7 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
           'email': _emailController.text,
           'industry': _industryController.text,
           'open_roles': _openRolesController.text,
+          'hiring_stats': _hiringStatsController.text,
           'locations': _locationsController.text,
           'partners': _partnersController.text,
         },
@@ -735,7 +1008,7 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
         children: [
           PageHeader(
             title: 'Profile',
-            subtitle: 'Keep your company profile clear and updated.',
+            subtitle: 'Company details, roles, and hiring stats.',
             trailing: ActionButton(
               label: _editing ? 'Cancel' : 'Edit',
               icon: _editing ? Icons.close_rounded : Icons.edit_rounded,
@@ -806,7 +1079,14 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
                   const SizedBox(height: 12),
                   TextField(
                     controller: _openRolesController,
-                    decoration: const InputDecoration(labelText: 'Open Roles'),
+                    decoration: const InputDecoration(labelText: 'Roles'),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _hiringStatsController,
+                    decoration: const InputDecoration(
+                      labelText: 'Hiring Stats',
+                    ),
                   ),
                   const SizedBox(height: 12),
                   TextField(
@@ -833,8 +1113,13 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
                   InfoRow(label: 'Industry', value: _industryController.text),
                   const SizedBox(height: 12),
                   InfoRow(
-                    label: 'Open Roles',
+                    label: 'Roles',
                     value: _openRolesController.text,
+                  ),
+                  const SizedBox(height: 12),
+                  InfoRow(
+                    label: 'Hiring Stats',
+                    value: _hiringStatsController.text,
                   ),
                   const SizedBox(height: 12),
                   InfoRow(
@@ -864,6 +1149,7 @@ class CompanySettingsScreen extends StatefulWidget {
 }
 
 class _CompanySettingsScreenState extends State<CompanySettingsScreen> {
+  bool _notificationsEnabled = true;
   @override
   void initState() {
     super.initState();
@@ -878,7 +1164,7 @@ class _CompanySettingsScreenState extends State<CompanySettingsScreen> {
         children: [
           const PageHeader(
             title: 'Settings',
-            subtitle: 'Global visibility toggles for your company.',
+            subtitle: 'Hiring and notification controls.',
           ),
           const SizedBox(height: 16),
           AppCard(
@@ -909,6 +1195,17 @@ class _CompanySettingsScreenState extends State<CompanySettingsScreen> {
                       setCompanyInstantHiringEnabled(next);
                     },
                   ),
+                ),
+                const Divider(height: 32),
+                SettingToggle(
+                  title: 'Notification Preferences',
+                  description: 'Enable real-time updates for applications.',
+                  value: _notificationsEnabled,
+                  onChanged: (next) {
+                    setState(() {
+                      _notificationsEnabled = next;
+                    });
+                  },
                 ),
               ],
             ),

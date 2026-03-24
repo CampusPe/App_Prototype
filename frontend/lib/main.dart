@@ -224,11 +224,15 @@ class _RoleScaffoldState extends State<RoleScaffold> {
     switch (_userRole) {
       case UserRole.student:
         return [
-          NavItem('Home', Icons.home_rounded, () => _buildStudentHome()),
           NavItem(
-            'Explore',
+            'Dashboard',
+            Icons.dashboard_rounded,
+            () => _buildStudentHome(),
+          ),
+          NavItem(
+            'Opportunities',
             Icons.search_rounded,
-            () => _buildStudentExplore(),
+            () => _buildStudentJobs(),
           ),
           NavItem(
             'Applications',
@@ -236,12 +240,15 @@ class _RoleScaffoldState extends State<RoleScaffold> {
             () => _buildStudentApplications(),
           ),
           NavItem(
+            'Connections',
+            Icons.link,
+            () => _buildStudentSaved(),
+          ),
+          NavItem(
             'Messages',
             Icons.chat_bubble_rounded,
             () => _buildStudentMessages(),
           ),
-          NavItem('Saved', Icons.bookmark_rounded, () => _buildStudentSaved()),
-          NavItem('Jobs', Icons.work_rounded, () => _buildStudentJobs()),
           NavItem(
             'Profile',
             Icons.person_rounded,
@@ -304,6 +311,11 @@ class _RoleScaffoldState extends State<RoleScaffold> {
             () => _buildCompanyDashboard(),
           ),
           NavItem('Roles', Icons.work_rounded, () => _buildCompanyRoles()),
+          NavItem(
+            'Post a Job',
+            Icons.add_box_rounded,
+            () => _buildCompanyPostJob(),
+          ),
           NavItem(
             'Colleges',
             Icons.apartment_rounded,
@@ -451,6 +463,7 @@ class _RoleScaffoldState extends State<RoleScaffold> {
   // Company screens
   Widget _buildCompanyDashboard() => const CompanyDashboardScreen();
   Widget _buildCompanyRoles() => const CompanyRolesScreen();
+  Widget _buildCompanyPostJob() => const CompanyPostJobScreen();
   Widget _buildCompanyColleges() => const CompanyCollegesScreen();
   Widget _buildCompanyCandidates() => const CompanyCandidatesScreen();
   Widget _buildCompanyInvitations() => const CompanyInvitationsScreen();

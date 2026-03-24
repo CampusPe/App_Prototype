@@ -41,10 +41,10 @@ class _ItemCardState extends State<ItemCard> {
       onExit: (_) => setState(() => _isHovered = false),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: _isHovered ? AppColors.teal : AppColors.mint,
             width: _isHovered ? 2 : 1,
@@ -52,8 +52,8 @@ class _ItemCardState extends State<ItemCard> {
           boxShadow: [
             BoxShadow(
               color: AppColors.ink.withOpacity(_isHovered ? 0.12 : 0.06),
-              blurRadius: _isHovered ? 20 : 12,
-              offset: Offset(0, _isHovered ? 8 : 4),
+              blurRadius: _isHovered ? 16 : 10,
+              offset: Offset(0, _isHovered ? 6 : 3),
             ),
           ],
         ),

@@ -125,12 +125,16 @@ class RoleItem {
   final String jobType;
   final String salary;
   bool accepting;
+  final List<String>? requiredSkills;
+  final List<String>? eligibleCourses;
 
   RoleItem({
     required this.title,
     required this.jobType,
     required this.salary,
     required this.accepting,
+    this.requiredSkills = const [],
+    this.eligibleCourses = const [],
   });
 }
 

@@ -27,7 +27,7 @@ final List<CourseItem> collegeCourses = [
     intake: '320',
     cutoff: 'JEE 180',
     hiringEnabled: true,
-    roles: ['Software Engineer', 'Data Analyst', 'AI Engineer'],
+    roles: ['Frontend Engineer', 'Backend Engineer', 'Data Analyst'],
   ),
   CourseItem(
     name: 'B.Tech ECE',
@@ -35,27 +35,69 @@ final List<CourseItem> collegeCourses = [
     placement: '92%',
     intake: '260',
     cutoff: 'JEE 165',
-    hiringEnabled: false,
-    roles: ['Embedded', 'Hardware', 'IoT'],
+    hiringEnabled: true,
+    roles: ['Embedded Systems', 'IoT Engineer', 'Hardware QA'],
   ),
 ];
 
-const List<StudentItem> collegeStudents = [
-  StudentItem(name: 'Rahul Sharma', course: 'CSE', status: 'Applied'),
-  StudentItem(name: 'Ankita Rao', course: 'CSE', status: 'Applied'),
-  StudentItem(name: 'Ishaan Gupta', course: 'ECE', status: 'Interview'),
+const List<CollegeApplicantItem> collegeApplicants = [
+  CollegeApplicantItem(
+    name: 'Rahul Sharma',
+    course: 'B.Tech CSE',
+    role: 'Frontend Engineer',
+    status: 'Applied',
+    stage: 'Review',
+    skills: ['React', 'Flutter', 'DSA'],
+    resume: 'Rahul_Sharma_Resume.pdf',
+  ),
+  CollegeApplicantItem(
+    name: 'Ankita Rao',
+    course: 'B.Tech CSE',
+    role: 'Data Analyst',
+    status: 'Shortlisted',
+    stage: 'Interview',
+    skills: ['SQL', 'Python', 'Tableau'],
+    resume: 'Ankita_Rao_Resume.pdf',
+  ),
+  CollegeApplicantItem(
+    name: 'Ishaan Gupta',
+    course: 'B.Tech ECE',
+    role: 'Embedded Systems',
+    status: 'Selected',
+    stage: 'Offer',
+    skills: ['C++', 'IoT', 'RTOS'],
+    resume: 'Ishaan_Gupta_Resume.pdf',
+  ),
 ];
 
-const List<CompanyItem> collegeCompanies = [
-  CompanyItem(name: 'Google', status: 'Hiring'),
-  CompanyItem(name: 'TCS', status: 'Hiring'),
-  CompanyItem(name: 'Flipkart', status: 'Pending'),
+const List<CollegeConnectionItem> collegeConnections = [
+  CollegeConnectionItem(
+    company: 'Google',
+    roles: 'Frontend Engineer, ML Intern',
+    status: 'Connected',
+    hiring: 'Active',
+    connectionId: 'CON-201',
+  ),
+  CollegeConnectionItem(
+    company: 'TCS',
+    roles: 'Systems Engineer',
+    status: 'Connected',
+    hiring: 'Active',
+    connectionId: 'CON-198',
+  ),
+  CollegeConnectionItem(
+    company: 'Flipkart',
+    roles: 'Business Analyst',
+    status: 'Requested',
+    hiring: 'Pending',
+    connectionId: 'CON-244',
+  ),
 ];
 
 const List<InvitationItem> collegeInvitations = [
   InvitationItem(
     company: 'Google',
-    role: 'Frontend Dev',
+    role: 'Frontend Engineer',
     salary: '12 LPA',
     status: 'Pending',
   ),
@@ -63,24 +105,80 @@ const List<InvitationItem> collegeInvitations = [
     company: 'TCS',
     role: 'Data Analyst',
     salary: '6 LPA',
-    status: 'Pending',
+    status: 'Accepted',
+  ),
+  InvitationItem(
+    company: 'Adobe',
+    role: 'UX Designer',
+    salary: '10 LPA',
+    status: 'Rejected',
   ),
 ];
 
 const List<ChatThread> collegeThreads = [
   ChatThread(
-    name: 'Google Campus Hiring',
-    snippet: 'We are ready to schedule the drive.',
+    name: 'Application Thread | Google',
+    snippet: 'Interview panel confirmed for next week.',
     time: '3h',
-    tag: 'Company',
+    tag: 'Application',
   ),
   ChatThread(
-    name: 'Rahul Sharma',
-    snippet: 'Can I update my resume?',
+    name: 'Placement Cell | TCS',
+    snippet: 'We shared the shortlisted students.',
     time: '1d',
-    tag: 'Student',
+    tag: 'Company',
   ),
 ];
+
+class CollegeApplicantItem {
+  final String name;
+  final String course;
+  final String role;
+  final String status;
+  final String stage;
+  final List<String> skills;
+  final String resume;
+
+  const CollegeApplicantItem({
+    required this.name,
+    required this.course,
+    required this.role,
+    required this.status,
+    required this.stage,
+    required this.skills,
+    required this.resume,
+  });
+}
+
+class CollegeConnectionItem {
+  final String company;
+  final String roles;
+  final String status;
+  final String hiring;
+  final String connectionId;
+
+  const CollegeConnectionItem({
+    required this.company,
+    required this.roles,
+    required this.status,
+    required this.hiring,
+    required this.connectionId,
+  });
+}
+
+Color _applicationStatusColor(String status) {
+  final normalized = status.toLowerCase();
+  if (normalized.contains('selected') || normalized.contains('offer')) {
+    return AppColors.teal;
+  }
+  if (normalized.contains('shortlist') || normalized.contains('interview')) {
+    return AppColors.info;
+  }
+  if (normalized.contains('rejected')) {
+    return AppColors.coral;
+  }
+  return AppColors.amber;
+}
 
 class CollegeDashboardScreen extends StatefulWidget {
   const CollegeDashboardScreen({super.key});
@@ -100,15 +198,30 @@ class _CollegeDashboardScreenState extends State<CollegeDashboardScreen> {
         children: [
           PageHeader(
             title: 'College Dashboard',
-            subtitle: 'Summary view of admissions and campus hiring.',
-            trailing: StatusRibbon(
-              label: 'Hiring Status',
-              status: _collegeHiringOpen
-                  ? 'Open for Campus Placements'
-                  : 'Campus Hiring Closed',
-              backgroundColor: _collegeHiringOpen
-                  ? AppColors.teal
-                  : AppColors.slate,
+            subtitle: 'Manage courses, students, and company hiring in one flow.',
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                StatusRibbon(
+                  label: 'Hiring Status',
+                  status: _collegeHiringOpen
+                      ? 'Hiring Open'
+                      : 'Hiring Closed',
+                  backgroundColor: _collegeHiringOpen
+                      ? AppColors.teal
+                      : AppColors.slate,
+                ),
+                const SizedBox(width: 12),
+                Switch(
+                  value: _collegeHiringOpen,
+                  activeColor: AppColors.teal,
+                  onChanged: (value) {
+                    setState(() {
+                      _collegeHiringOpen = value;
+                    });
+                  },
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 20),
@@ -117,32 +230,32 @@ class _CollegeDashboardScreenState extends State<CollegeDashboardScreen> {
             runSpacing: 16,
             children: const [
               StatCard(
-                label: 'Active courses',
-                value: '5',
+                label: 'Total courses',
+                value: '2',
                 helper: '2 hiring enabled',
                 icon: Icons.school_rounded,
                 tint: AppColors.teal,
               ),
               StatCard(
-                label: 'Applications',
-                value: '182',
-                helper: '36 new this week',
+                label: 'Student applications',
+                value: '3',
+                helper: 'Application is the core model',
                 icon: Icons.folder_rounded,
                 tint: AppColors.info,
               ),
               StatCard(
                 label: 'Company invites',
-                value: '7',
-                helper: '3 pending response',
+                value: '3',
+                helper: '1 pending response',
                 icon: Icons.mail_rounded,
                 tint: AppColors.coral,
               ),
             ],
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 24),
           SectionHeader(
             title: 'Quick actions',
-            subtitle: 'Manage your hiring pipeline.',
+            subtitle: 'Jump to the right module fast.',
           ),
           const SizedBox(height: 16),
           GridView.count(
@@ -151,10 +264,11 @@ class _CollegeDashboardScreenState extends State<CollegeDashboardScreen> {
             crossAxisSpacing: 16,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
+            childAspectRatio: 1.2,
             children: [
               GridCard(
                 title: 'Courses',
-                subtitle: '5 active programs',
+                subtitle: '2 active programs',
                 icon: Icons.school_rounded,
                 iconColor: AppColors.teal,
                 badge: 2,
@@ -167,10 +281,10 @@ class _CollegeDashboardScreenState extends State<CollegeDashboardScreen> {
               ),
               GridCard(
                 title: 'Students',
-                subtitle: '182 applications',
+                subtitle: '3 applications',
                 icon: Icons.people_alt_rounded,
                 iconColor: AppColors.info,
-                badge: 36,
+                badge: 1,
                 badgeLabel: 'new',
                 onTap: () {
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -180,11 +294,11 @@ class _CollegeDashboardScreenState extends State<CollegeDashboardScreen> {
               ),
               GridCard(
                 title: 'Companies',
-                subtitle: '6 connected',
+                subtitle: '3 connections',
                 icon: Icons.apartment_rounded,
                 iconColor: AppColors.coral,
-                badge: 3,
-                badgeLabel: 'pending',
+                badge: 1,
+                badgeLabel: 'requests',
                 onTap: () {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('Navigate to Companies')),
@@ -193,11 +307,11 @@ class _CollegeDashboardScreenState extends State<CollegeDashboardScreen> {
               ),
               GridCard(
                 title: 'Invitations',
-                subtitle: '7 total requests',
+                subtitle: '3 total requests',
                 icon: Icons.mail_rounded,
                 iconColor: AppColors.amber,
-                badge: 3,
-                badgeLabel: 'awaiting',
+                badge: 1,
+                badgeLabel: 'pending',
                 onTap: () {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('Navigate to Invitations')),
@@ -206,7 +320,7 @@ class _CollegeDashboardScreenState extends State<CollegeDashboardScreen> {
               ),
               GridCard(
                 title: 'Messages',
-                subtitle: '2 chat threads',
+                subtitle: '2 threads',
                 icon: Icons.chat_bubble_rounded,
                 iconColor: AppColors.teal,
                 badge: 1,
@@ -241,8 +355,8 @@ class _CollegeDashboardScreenState extends State<CollegeDashboardScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SectionHeader(
-                    title: 'Campus Hiring',
-                    subtitle: 'Active company partnerships.',
+                    title: 'Connections snapshot',
+                    subtitle: 'Company partners linked to your courses.',
                   ),
                   const SizedBox(height: 16),
                   GridView.count(
@@ -251,47 +365,31 @@ class _CollegeDashboardScreenState extends State<CollegeDashboardScreen> {
                     crossAxisSpacing: 16,
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    children: [
-                      GridCard(
-                        title: 'Google',
-                        subtitle: 'Software Engineer',
-                        icon: Icons.apartment_rounded,
-                        iconColor: AppColors.teal,
-                        badge: 8,
-                        badgeLabel: 'applications',
-                        onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('View Google campus hiring')),
-                          );
-                        },
-                      ),
-                      GridCard(
-                        title: 'Microsoft',
-                        subtitle: 'Product Manager',
-                        icon: Icons.apartment_rounded,
-                        iconColor: AppColors.info,
-                        badge: 5,
-                        badgeLabel: 'applications',
-                        onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('View Microsoft campus hiring')),
-                          );
-                        },
-                      ),
-                      GridCard(
-                        title: 'Amazon',
-                        subtitle: 'Data Analyst',
-                        icon: Icons.apartment_rounded,
-                        iconColor: AppColors.coral,
-                        badge: 3,
-                        badgeLabel: 'applications',
-                        onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('View Amazon campus hiring')),
-                          );
-                        },
-                      ),
-                    ],
+                    childAspectRatio: 1.2,
+                    children: collegeConnections
+                        .map(
+                          (connection) => GridCard(
+                            title: connection.company,
+                            subtitle: connection.roles,
+                            icon: Icons.apartment_rounded,
+                            iconColor: connection.status == 'Connected'
+                                ? AppColors.teal
+                                : AppColors.amber,
+                            badge: connection.status == 'Connected' ? 1 : 0,
+                            badgeLabel:
+                                connection.status == 'Connected' ? 'live' : null,
+                            onTap: () {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'View connection ${connection.connectionId}',
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        )
+                        .toList(),
                   ),
                   const SizedBox(height: 32),
                 ],
@@ -328,7 +426,24 @@ class _CollegeCoursesScreenState extends State<CollegeCoursesScreen> {
         children: [
           const PageHeader(
             title: 'Courses',
-            subtitle: 'Enable hiring per course and control role access.',
+            subtitle: 'Add, edit, and link courses to hiring roles.',
+          ),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: const [
+              ActionButton(
+                label: 'Add course',
+                icon: Icons.add_rounded,
+                filled: true,
+              ),
+              ActionButton(label: 'Edit course', icon: Icons.edit_rounded),
+              ActionButton(
+                label: 'Delete course',
+                icon: Icons.delete_outline_rounded,
+              ),
+            ],
           ),
           const SizedBox(height: 16),
           Column(
@@ -365,7 +480,7 @@ class CollegeStudentsScreen extends StatelessWidget {
         children: [
           const PageHeader(
             title: 'Students',
-            subtitle: 'Review real applications and respond quickly.',
+            subtitle: 'Manage student profiles from the Application pipeline.',
           ),
           const SizedBox(height: 16),
           GridView.count(
@@ -374,36 +489,45 @@ class CollegeStudentsScreen extends StatelessWidget {
             crossAxisSpacing: 16,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            childAspectRatio: 1.15,
-            children: collegeStudents
+            childAspectRatio: 1.35,
+            children: collegeApplicants
                 .map(
                   (student) => ItemCard(
                     title: student.name,
                     subtitle: student.course,
-                    meta: 'Application status',
+                    meta: 'Role: ${student.role} | Stage: ${student.stage}',
                     status: student.status,
-                    statusColor: student.status == 'Interview'
-                        ? AppColors.teal
-                        : AppColors.amber,
+                    statusColor: _applicationStatusColor(student.status),
+                    skills: student.skills,
                     onViewTap: () {
                       showDialog(
                         context: context,
                         builder: (_) => DetailModal(
                           title: student.name,
                           subtitle: student.course,
-                          description: 'Student profile and application status.',
+                          description:
+                              'Student profile linked to a single application.',
                           details: {
                             'Course': student.course,
+                            'Role': student.role,
+                            'Stage': student.stage,
                             'Status': student.status,
+                            'Resume': student.resume,
+                            'Application ID': 'APP-10${student.name.length}',
                           },
                           tags: [student.status],
-                          actionLabel: 'Send Message',
+                          onAction: () {
+                            Navigator.pop(context);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'Approved ${student.name} for placement',
+                                ),
+                              ),
+                            );
+                          },
+                          actionLabel: 'Approve for placement',
                         ),
-                      );
-                    },
-                    onApplyTap: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Message ${student.name}')),
                       );
                     },
                   ),
@@ -427,7 +551,7 @@ class CollegeCompaniesScreen extends StatelessWidget {
         children: [
           const PageHeader(
             title: 'Companies',
-            subtitle: 'Connect and chat with hiring partners.',
+            subtitle: 'Manage collegeId <-> companyId connections.',
           ),
           const SizedBox(height: 16),
           Row(
@@ -453,7 +577,7 @@ class CollegeCompaniesScreen extends StatelessWidget {
               if (!campusHiringOn) {
                 return const AppCard(
                   child: Text(
-                    'Campus hiring is off. Turn it on to see company partners.',
+                    'Campus hiring is off. Turn it on to view connections.',
                   ),
                 );
               }
@@ -464,37 +588,37 @@ class CollegeCompaniesScreen extends StatelessWidget {
                 crossAxisSpacing: 16,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                childAspectRatio: 1.25,
-                children: collegeCompanies
+                childAspectRatio: 1.35,
+                children: collegeConnections
                     .map(
                       (company) => ItemCard(
-                        title: company.name,
-                        subtitle: company.status,
-                        meta: 'Hiring partner',
+                        title: company.company,
+                        subtitle: company.roles,
+                        meta:
+                            'Status: ${company.status} | Hiring: ${company.hiring}',
                         status: company.status,
-                        statusColor: company.status == 'Hiring'
+                        statusColor: company.status == 'Connected'
                             ? AppColors.teal
                             : AppColors.amber,
-                        tags: ['Company'],
+                        tags: ['Connection', company.connectionId],
                         onViewTap: () {
                           showDialog(
                             context: context,
                             builder: (_) => DetailModal(
-                              title: company.name,
+                              title: company.company,
                               subtitle: company.status,
-                              description: 'Company profile and hiring details.',
+                              description:
+                                  'Connection details for campus hiring.',
                               details: {
+                                'Connection ID': company.connectionId,
                                 'Status': company.status,
-                                'Type': 'Hiring Partner',
+                                'Hiring': company.hiring,
+                                'Roles': company.roles,
+                                'Model': 'collegeId <-> companyId',
                               },
-                              tags: ['Company', company.status],
-                              actionLabel: 'Send Message',
+                              tags: ['Connection', company.status],
+                              actionLabel: 'View roles',
                             ),
-                          );
-                        },
-                        onApplyTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Message ${company.name}')),
                           );
                         },
                       ),
@@ -520,7 +644,7 @@ class CollegeInvitationsScreen extends StatelessWidget {
         children: [
           const PageHeader(
             title: 'Invitations',
-            subtitle: 'Accept or reject incoming company requests.',
+            subtitle: 'Manage incoming hiring requests from companies.',
           ),
           const SizedBox(height: 16),
           Column(
@@ -550,7 +674,7 @@ class CollegeMessagesScreen extends StatelessWidget {
         children: [
           const PageHeader(
             title: 'Messages',
-            subtitle: 'Chat with companies and students.',
+            subtitle: 'One unified thread for companies and students.',
           ),
           const SizedBox(height: 16),
           Column(
@@ -591,7 +715,7 @@ class _CollegeProfileScreenState extends State<CollegeProfileScreen> {
   late final TextEditingController _emailController;
   late final TextEditingController _campusController;
   late final TextEditingController _coursesController;
-  late final TextEditingController _placementCellController;
+  late final TextEditingController _placementStatsController;
   late final TextEditingController _connectionsController;
 
   @override
@@ -601,7 +725,7 @@ class _CollegeProfileScreenState extends State<CollegeProfileScreen> {
     _emailController = TextEditingController();
     _campusController = TextEditingController();
     _coursesController = TextEditingController();
-    _placementCellController = TextEditingController();
+    _placementStatsController = TextEditingController();
     _connectionsController = TextEditingController();
     _loadProfile();
   }
@@ -612,7 +736,7 @@ class _CollegeProfileScreenState extends State<CollegeProfileScreen> {
     _emailController.dispose();
     _campusController.dispose();
     _coursesController.dispose();
-    _placementCellController.dispose();
+    _placementStatsController.dispose();
     _connectionsController.dispose();
     super.dispose();
   }
@@ -626,9 +750,9 @@ class _CollegeProfileScreenState extends State<CollegeProfileScreen> {
           'name': widget.collegeName,
           'email': widget.collegeEmail,
           'campus': 'Main Campus',
-          'courses': '5 Active',
-          'placement_cell': 'Enabled',
-          'connections': '7 Active',
+          'courses': '2 Courses',
+          'placement_stats': '92% Placement',
+          'connections': '3 Connections',
         },
       );
 
@@ -637,9 +761,10 @@ class _CollegeProfileScreenState extends State<CollegeProfileScreen> {
       _nameController.text = data['name'] ?? widget.collegeName;
       _emailController.text = data['email'] ?? widget.collegeEmail;
       _campusController.text = data['campus'] ?? 'Main Campus';
-      _coursesController.text = data['courses'] ?? '5 Active';
-      _placementCellController.text = data['placement_cell'] ?? 'Enabled';
-      _connectionsController.text = data['connections'] ?? '7 Active';
+      _coursesController.text = data['courses'] ?? '2 Courses';
+      _placementStatsController.text =
+          data['placement_stats'] ?? '92% Placement';
+      _connectionsController.text = data['connections'] ?? '3 Connections';
 
       setState(() {
         _loading = false;
@@ -664,7 +789,7 @@ class _CollegeProfileScreenState extends State<CollegeProfileScreen> {
           'email': _emailController.text,
           'campus': _campusController.text,
           'courses': _coursesController.text,
-          'placement_cell': _placementCellController.text,
+          'placement_stats': _placementStatsController.text,
           'connections': _connectionsController.text,
         },
       );
@@ -770,20 +895,20 @@ class _CollegeProfileScreenState extends State<CollegeProfileScreen> {
                   const SizedBox(height: 12),
                   TextField(
                     controller: _campusController,
-                    decoration: const InputDecoration(labelText: 'Campus'),
+                    decoration: const InputDecoration(labelText: 'Location'),
                   ),
                   const SizedBox(height: 12),
                   TextField(
                     controller: _coursesController,
                     decoration: const InputDecoration(
-                      labelText: 'Courses Listed',
+                      labelText: 'Courses',
                     ),
                   ),
                   const SizedBox(height: 12),
                   TextField(
-                    controller: _placementCellController,
+                    controller: _placementStatsController,
                     decoration: const InputDecoration(
-                      labelText: 'Placement Cell',
+                      labelText: 'Placement Stats',
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -801,16 +926,16 @@ class _CollegeProfileScreenState extends State<CollegeProfileScreen> {
                     onPressed: _saveProfile,
                   ),
                 ] else ...[
-                  InfoRow(label: 'Campus', value: _campusController.text),
+                  InfoRow(label: 'Location', value: _campusController.text),
                   const SizedBox(height: 12),
                   InfoRow(
-                    label: 'Courses Listed',
+                    label: 'Courses',
                     value: _coursesController.text,
                   ),
                   const SizedBox(height: 12),
                   InfoRow(
-                    label: 'Placement Cell',
-                    value: _placementCellController.text,
+                    label: 'Placement Stats',
+                    value: _placementStatsController.text,
                   ),
                   const SizedBox(height: 12),
                   InfoRow(
@@ -836,6 +961,8 @@ class CollegeSettingsScreen extends StatefulWidget {
 
 class _CollegeSettingsScreenState extends State<CollegeSettingsScreen> {
   bool _collegeAdmissionsOpen = true;
+  bool _notificationsEnabled = true;
+  bool _adminAccessEnabled = true;
 
   @override
   void initState() {
@@ -851,7 +978,7 @@ class _CollegeSettingsScreenState extends State<CollegeSettingsScreen> {
         children: [
           const PageHeader(
             title: 'Settings',
-            subtitle: 'Global visibility toggles for your college.',
+            subtitle: 'Hiring, notifications, and admin access controls.',
           ),
           const SizedBox(height: 16),
           AppCard(
@@ -894,6 +1021,28 @@ class _CollegeSettingsScreenState extends State<CollegeSettingsScreen> {
                       setCollegeGetCompaniesEnabled(next);
                     },
                   ),
+                ),
+                const Divider(height: 32),
+                SettingToggle(
+                  title: 'Notification Preferences',
+                  description: 'Enable real-time updates for applications.',
+                  value: _notificationsEnabled,
+                  onChanged: (next) {
+                    setState(() {
+                      _notificationsEnabled = next;
+                    });
+                  },
+                ),
+                const Divider(height: 32),
+                SettingToggle(
+                  title: 'Admin Access',
+                  description: 'Allow placement admins to manage hiring.',
+                  value: _adminAccessEnabled,
+                  onChanged: (next) {
+                    setState(() {
+                      _adminAccessEnabled = next;
+                    });
+                  },
                 ),
               ],
             ),
